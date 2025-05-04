@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<BorderPane fx:id="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.MainController" style="-fx-background-color: #f5f5f5;">
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+            <Button fx:id="refreshButton" text="刷新" 
+                    style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+            <Button fx:id="changeBackgroundButton" text="更换背景" 
+                    style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+        </HBox>
+    </top>
+    <left>
+        <VBox spacing="15" prefWidth="250" maxWidth="300" minWidth="200" style="-fx-padding: 15;">
+            <!-- 选择文件夹按钮 -->
+            <Button fx:id="selectFolderButton" text="选择文件夹" 
+                    style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5;"/>
+            
+            <!-- 目录树区域 -->
+            <VBox spacing="10" VBox.vgrow="ALWAYS" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+                <Label text="目录结构" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
+                    <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent;"/>
+                </ScrollPane>
+            </VBox>
+            
+            <!-- 照片信息区域 -->
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+                <Label text="照片信息" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                <VBox spacing="5">
+                    <HBox spacing="5">
+                        <Label text="文件名：" style="-fx-text-fill: #666;"/>
+                        <Label fx:id="photoNameLabel" text="" style="-fx-text-fill: #333;"/>
+                    </HBox>
+                    <HBox spacing="5">
+                        <Label text="大小：" style="-fx-text-fill: #666;"/>
+                        <Label fx:id="photoSizeLabel" text="" style="-fx-text-fill: #333;"/>
+                    </HBox>
+                    <HBox spacing="5">
+                        <Label text="格式：" style="-fx-text-fill: #666;"/>
+                        <Label fx:id="photoFormatLabel" text="" style="-fx-text-fill: #333;"/>
+                    </HBox>
+                    <HBox spacing="5">
+                        <Label text="修改时间：" style="-fx-text-fill: #666;"/>
+                        <Label fx:id="photoTimeLabel" text="" style="-fx-text-fill: #333;"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="10" style="-fx-padding: 15;">
+            <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+                <Label text="当前目录：" style="-fx-text-fill: #666;"/>
+                <Label fx:id="currentDirLabel" text="" style="-fx-text-fill: #333;"/>
+                <Label text="图片数量：" style="-fx-text-fill: #666;"/>
+                <Label fx:id="imageCountLabel" text="0" style="-fx-text-fill: #333;"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+                <FlowPane fx:id="imageFlowPane" hgap="20" vgap="20" style="-fx-padding: 20; -fx-alignment: center;"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+    <bottom>
+        <Label fx:id="infoLabel" style="-fx-padding: 10; -fx-background-color: #e3f2fd; -fx-text-fill: #1976d2; -fx-font-size: 14px;"/>
+    </bottom>
+</BorderPane>

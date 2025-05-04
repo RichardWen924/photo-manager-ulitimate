@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.MainController">
+    <left>
+        <VBox spacing="0" prefWidth="200" maxWidth="300" minWidth="150">
+            <!-- 目录树区域 -->
+            <VBox VBox.vgrow="ALWAYS">
+                <Label text="目录树" style="-fx-padding: 5; -fx-font-weight: bold;"/>
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
+                    <TreeView fx:id="directoryTree"/>
+                </ScrollPane>
+            </VBox>
+            <!-- 照片信息区域 -->
+            <VBox style="-fx-padding: 8; -fx-background-color: #f8f8f8; -fx-border-color: #ddd; -fx-border-width: 1 0 0 0;">
+                <Label text="照片信息" style="-fx-font-weight: bold;"/>
+                <Label text="文件名：" />
+                <Label fx:id="photoNameLabel" text=""/>
+                <Label text="大小：" />
+                <Label fx:id="photoSizeLabel" text=""/>
+                <Label text="格式：" />
+                <Label fx:id="photoFormatLabel" text=""/>
+                <Label text="修改时间：" />
+                <Label fx:id="photoTimeLabel" text=""/>
+            </VBox>
+        </VBox>
+    </left>
+    <center>
+        <VBox>
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10;">
+                <Label text="当前目录：" />
+                <Label fx:id="currentDirLabel" text=""/>
+                <Label text="图片数量：" />
+                <Label fx:id="imageCountLabel" text="0"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
+                <FlowPane fx:id="imageFlowPane" hgap="10" vgap="10" padding="10"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+    <bottom>
+        <Label fx:id="infoLabel" style="-fx-padding: 10; -fx-background-color: #f0f0f0;"/>
+    </bottom>
+</BorderPane>
