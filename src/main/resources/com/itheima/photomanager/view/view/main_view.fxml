@@ -12,37 +12,40 @@
         </HBox>
     </top>
     <left>
-        <VBox spacing="15" prefWidth="250" maxWidth="300" minWidth="200" style="-fx-padding: 15;">
+        <VBox spacing="15" prefWidth="250" maxWidth="300" minWidth="200" style="-fx-padding: 15; -fx-background-color: #f8f9fa;">
             <!-- 选择文件夹按钮 -->
             <Button fx:id="selectFolderButton" text="选择文件夹" 
                     style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5;"/>
             
             <!-- 目录树区域 -->
-            <VBox spacing="10" VBox.vgrow="ALWAYS" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="目录结构" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
-                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
-                    <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent;"/>
+            <VBox fx:id="directoryTreeContainer" spacing="10" VBox.vgrow="ALWAYS" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="目录结构" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                </HBox>
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+                    <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent; -fx-selection-bar: #e0e0e0; -fx-selection-bar-non-focused: #e0e0e0;"/>
                 </ScrollPane>
             </VBox>
             
             <!-- 照片信息区域 -->
-            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="照片信息" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
-                <VBox spacing="5">
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                <Label text="照片信息" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333; -fx-padding: 0 0 10 0;"/>
+                <VBox spacing="8">
                     <HBox spacing="5">
-                        <Label text="文件名：" style="-fx-text-fill: #666;"/>
-                        <Label fx:id="photoNameLabel" text="" style="-fx-text-fill: #333;"/>
+                        <Label text="文件名：" style="-fx-text-fill: #666; -fx-min-width: 70;"/>
+                        <Label fx:id="photoNameLabel" text="" style="-fx-text-fill: #333; -fx-wrap-text: true;"/>
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="大小：" style="-fx-text-fill: #666;"/>
+                        <Label text="大小：" style="-fx-text-fill: #666; -fx-min-width: 70;"/>
                         <Label fx:id="photoSizeLabel" text="" style="-fx-text-fill: #333;"/>
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="格式：" style="-fx-text-fill: #666;"/>
+                        <Label text="格式：" style="-fx-text-fill: #666; -fx-min-width: 70;"/>
                         <Label fx:id="photoFormatLabel" text="" style="-fx-text-fill: #333;"/>
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="修改时间：" style="-fx-text-fill: #666;"/>
+                        <Label text="修改时间：" style="-fx-text-fill: #666; -fx-min-width: 70;"/>
                         <Label fx:id="photoTimeLabel" text="" style="-fx-text-fill: #333;"/>
                     </HBox>
                 </VBox>
@@ -50,15 +53,16 @@
         </VBox>
     </left>
     <center>
-        <VBox spacing="10" style="-fx-padding: 15;">
-            <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="当前目录：" style="-fx-text-fill: #666;"/>
-                <Label fx:id="currentDirLabel" text="" style="-fx-text-fill: #333;"/>
-                <Label text="图片数量：" style="-fx-text-fill: #666;"/>
-                <Label fx:id="imageCountLabel" text="0" style="-fx-text-fill: #333;"/>
+        <VBox spacing="15" style="-fx-padding: 20;">
+            <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                <Label text="当前目录：" style="-fx-text-fill: #666; -fx-font-size: 14px;"/>
+                <Label fx:id="currentDirLabel" text="" style="-fx-text-fill: #333; -fx-font-size: 14px;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="图片数量：" style="-fx-text-fill: #666; -fx-font-size: 14px;"/>
+                <Label fx:id="imageCountLabel" text="0" style="-fx-text-fill: #333; -fx-font-size: 14px;"/>
             </HBox>
-            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <FlowPane fx:id="imageFlowPane" hgap="20" vgap="20" style="-fx-padding: 20; -fx-alignment: center;"/>
+            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                <FlowPane fx:id="imageFlowPane" hgap="25" vgap="25" style="-fx-padding: 25; -fx-alignment: center;"/>
             </ScrollPane>
         </VBox>
     </center>

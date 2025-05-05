@@ -15,6 +15,7 @@ package com.itheima.photomanager.controller;
 
 import com.itheima.photomanager.util.ImageUtils;
 import com.itheima.photomanager.util.BackgroundUtils;
+import com.itheima.photomanager.util.DirectoryTreeManager;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
@@ -30,6 +31,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.DirectoryChooser;
+import javafx.beans.value.ChangeListener;
+import javafx.scene.control.TreeItem;
 
 import java.io.File;
 import java.io.IOException;
@@ -53,12 +56,14 @@ public class MainController {
     @FXML private Label photoFormatLabel;         // 照片格式标签
     @FXML private Label photoTimeLabel;           // 照片时间标签
     @FXML private BorderPane root;                 // 根布局面板
+    @FXML private TreeView<File> directoryTreeView; // 目录树视图
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
     private List<File> currentImages = new ArrayList<>();             // 当前目录下的图片列表
     private Set<File> selectedImages = new HashSet<>();             // 选中的图片集合
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
+    private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
 
     /**
      * 初始化方法
@@ -70,6 +75,20 @@ public class MainController {
         currentImages = new ArrayList<>();
         selectedImages = new HashSet<>();
         clipboard = new ArrayList<>();
+
+        // 初始化目录树管理器
+        directoryTreeManager = new DirectoryTreeManager(directoryTreeView);
+        
+        // 设置目录选择监听器
+        directoryTreeManager.setOnDirectorySelected((observable, oldValue, newValue) -> {
+            if (newValue != null && newValue.getValue().isDirectory()) {
+                currentDir = newValue.getValue();
+                showImages(currentDir);
+            }
+        });
+
+        // 加载目录树
+        directoryTreeManager.loadDirectoryTree();
 
         // 设置刷新按钮的点击事件
         refreshButton.setOnAction(e -> refreshCurrentDirectory());
@@ -167,115 +186,59 @@ public class MainController {
      * @param dir 要显示的目录
      */
     private void showImages(File dir) {
-        // 清空当前显示
         imageFlowPane.getChildren().clear();
-        currentImages = ImageUtils.getImageFiles(dir);
-        currentDirLabel.setText(dir.getAbsolutePath());
-        imageCountLabel.setText(String.valueOf(currentImages.size()));
-        infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));
-        selectedImages.clear();
+        File[] files = dir.listFiles((d, name) -> {
+            String lowercaseName = name.toLowerCase();
+            return lowercaseName.endsWith(".jpg") || lowercaseName.endsWith(".jpeg") 
+                || lowercaseName.endsWith(".png") || lowercaseName.endsWith(".gif")
+                || lowercaseName.endsWith(".bmp") || lowercaseName.endsWith(".webp");
+        });
 
-        // 设置 FlowPane 为左对齐
-        imageFlowPane.setAlignment(javafx.geometry.Pos.TOP_LEFT);
+        if (files != null) {
+            imageCountLabel.setText(String.valueOf(files.length));
+            currentDirLabel.setText(dir.getAbsolutePath());
+            
+            // 计算图片显示大小
+            double containerWidth = imageFlowPane.getWidth();
+            double imageWidth = (containerWidth - 100) / 3; // 减去间距和边距
+            double imageHeight = imageWidth * 0.75; // 保持4:3的宽高比
 
-        // 创建加载任务
-        Task<Void> loadTask = new Task<>() {
-            @Override
-            protected Void call() throws Exception {
-                int total = currentImages.size();
-                for (int i = 0; i < total; i++) {
-                    if (isCancelled()) {
-                        break;
-                    }
-                    final int current = i + 1;
-                    final File imgFile = currentImages.get(i);
+            for (File file : files) {
+                try {
+                    Image image = new Image(file.toURI().toString());
+                    ImageView imageView = new ImageView(image);
                     
-                    // 更新进度
-                    Platform.runLater(() -> {
-                        infoLabel.setText("正在加载: " + imgFile.getName() + " (" + current + "/" + total + ")");
+                    // 设置图片大小
+                    imageView.setFitWidth(imageWidth);
+                    imageView.setFitHeight(imageHeight);
+                    imageView.setPreserveRatio(true);
+                    imageView.setSmooth(true);
+                    
+                    // 设置图片样式
+                    imageView.setStyle("-fx-background-color: white; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e0e0e0; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);");
+                    
+                    // 添加点击事件
+                    imageView.setOnMouseClicked(e -> {
+                        if (e.getButton() == MouseButton.PRIMARY) {
+                            showPhotoInfo(file);
+                        }
+                    });
+                    
+                    // 添加悬停效果
+                    imageView.setOnMouseEntered(e -> {
+                        imageView.setStyle("-fx-background-color: #f5f5f5; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #2196f3; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(33,150,243,0.2), 8, 0, 0, 2);");
+                    });
+                    
+                    imageView.setOnMouseExited(e -> {
+                        imageView.setStyle("-fx-background-color: white; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e0e0e0; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);");
                     });
 
-                    try {
-                        // 创建缩略图
-                        Image thumb = ImageUtils.createThumbnail(imgFile, 160, 120);
-                        
-                        // 在UI线程中更新界面
-                        Platform.runLater(() -> {
-                            ImageView iv = new ImageView(thumb);
-                            iv.setFitWidth(160);
-                            iv.setFitHeight(120);
-            iv.setPreserveRatio(true);
-                            iv.setSmooth(true);
-                            iv.setCache(true);
-
-            Label nameLabel = new Label(imgFile.getName());
-                            nameLabel.setMaxWidth(160);
-                            nameLabel.setWrapText(true);
-                            nameLabel.setStyle("-fx-text-fill: #333; -fx-font-size: 12px; -fx-alignment: center;");
-                            
-                            VBox vbox = new VBox(5, iv, nameLabel);
-                            vbox.setPrefWidth(180);
-                            vbox.setPrefHeight(180);
-                            vbox.setAlignment(javafx.geometry.Pos.CENTER);
-                            vbox.setStyle("-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;");
-            vbox.setUserData(imgFile);
-
-                            // 添加悬停效果
-                            vbox.setOnMouseEntered(e -> {
-                                vbox.setStyle("-fx-padding: 10; -fx-background-color: #f5f5f5; -fx-background-radius: 5; -fx-border-color: #2196f3; -fx-border-radius: 5; -fx-border-width: 1;");
-                                showPhotoInfo(imgFile);
-                            });
-                            
-                            vbox.setOnMouseExited(e -> {
-                                if (!selectedImages.contains(imgFile)) {
-                                    vbox.setStyle("-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;");
-                                }
-                                clearPhotoInfo();
-                            });
-
-            // 单选/多选
-            vbox.setOnMouseClicked(e -> {
-                if (e.getButton() == MouseButton.PRIMARY) {
-                    if (e.isControlDown()) {
-                        toggleSelection(imgFile, vbox);
-                    } else {
-                        clearSelection();
-                        selectImage(imgFile, vbox);
-                    }
+                    imageFlowPane.getChildren().add(imageView);
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
-            });
-
-            // 右键菜单
-            vbox.setOnContextMenuRequested(e -> {
-                if (!selectedImages.contains(imgFile)) {
-                    clearSelection();
-                    selectImage(imgFile, vbox);
-                }
-                showContextMenu(vbox, imgFile, e.getScreenX(), e.getScreenY());
-            });
-
-            imageFlowPane.getChildren().add(vbox);
-                        });
-                    } catch (Exception e) {
-                        // 记录错误但继续加载其他图片
-                        System.err.println("加载图片失败: " + imgFile.getName() + ", 错误: " + e.getMessage());
-                        Platform.runLater(() -> {
-                            Label errorLabel = new Label("加载失败: " + imgFile.getName());
-                            errorLabel.setStyle("-fx-text-fill: red; -fx-font-size: 12px;");
-                            VBox errorBox = new VBox(errorLabel);
-                            errorBox.setPrefWidth(180);
-                            errorBox.setPrefHeight(180);
-                            errorBox.setAlignment(javafx.geometry.Pos.CENTER);
-                            imageFlowPane.getChildren().add(errorBox);
-                        });
-                    }
-                }
-                return null;
             }
-        };
-
-        // 启动任务
-        new Thread(loadTask).start();
+        }
     }
 
     /**
