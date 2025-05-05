@@ -16,6 +16,7 @@ package com.itheima.photomanager.controller;
 import com.itheima.photomanager.util.ImageUtils;
 import com.itheima.photomanager.util.BackgroundUtils;
 import com.itheima.photomanager.util.DirectoryTreeManager;
+import com.itheima.photomanager.util.SortType;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
@@ -47,6 +48,7 @@ public class MainController {
     @FXML private Button refreshButton;           // 刷新按钮
     @FXML private Button selectFolderButton;      // 选择文件夹按钮
     @FXML private Button changeBackgroundButton;  // 背景切换按钮
+    @FXML private Button sortButton;              // 排序按钮
     @FXML private FlowPane imageFlowPane;         // 图片流式布局面板
     @FXML private Label currentDirLabel;          // 当前目录标签
     @FXML private Label imageCountLabel;          // 图片数量标签
@@ -98,6 +100,52 @@ public class MainController {
 
         // 设置背景切换按钮的点击事件
         changeBackgroundButton.setOnAction(e -> showBackgroundDialog());
+
+        // 设置排序按钮的点击事件
+        sortButton.setOnAction(e -> {
+            ContextMenu sortMenu = new ContextMenu();
+            MenuItem sizeAsc = new MenuItem("按大小升序");
+            MenuItem sizeDesc = new MenuItem("按大小降序");
+            MenuItem nameAsc = new MenuItem("按名称升序");
+            MenuItem nameDesc = new MenuItem("按名称降序");
+            MenuItem timeAsc = new MenuItem("按时间升序");
+            MenuItem timeDesc = new MenuItem("按时间降序");
+            
+            sortMenu.getItems().addAll(sizeAsc, sizeDesc, nameAsc, nameDesc, timeAsc, timeDesc);
+            
+            // 设置排序菜单项点击事件
+            sizeAsc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.SIZE_ASC);
+                refreshCurrentDirectory();
+            });
+            sizeDesc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.SIZE_DESC);
+                refreshCurrentDirectory();
+            });
+            nameAsc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.NAME_ASC);
+                refreshCurrentDirectory();
+            });
+            nameDesc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.NAME_DESC);
+                refreshCurrentDirectory();
+            });
+            timeAsc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.TIME_ASC);
+                refreshCurrentDirectory();
+            });
+            timeDesc.setOnAction(event -> {
+                directoryTreeManager.getSortManager().setSortType(SortType.TIME_DESC);
+                refreshCurrentDirectory();
+            });
+
+            double x = sortButton.localToScreen(sortButton.getBoundsInLocal()).getMinX();
+            double y = sortButton.localToScreen(sortButton.getBoundsInLocal()).getMaxY();
+            sortMenu.show(sortButton, x, y);
+        });
+
+        // 设置按钮样式
+        sortButton.setStyle("-fx-background-color: #2196f3; -fx-text-fill: white; -fx-background-radius: 3;");
 
         // 空白区点击取消选中
         imageFlowPane.setOnMouseClicked(e -> {
@@ -186,59 +234,115 @@ public class MainController {
      * @param dir 要显示的目录
      */
     private void showImages(File dir) {
+        // 清空当前显示
         imageFlowPane.getChildren().clear();
-        File[] files = dir.listFiles((d, name) -> {
-            String lowercaseName = name.toLowerCase();
-            return lowercaseName.endsWith(".jpg") || lowercaseName.endsWith(".jpeg") 
-                || lowercaseName.endsWith(".png") || lowercaseName.endsWith(".gif")
-                || lowercaseName.endsWith(".bmp") || lowercaseName.endsWith(".webp");
-        });
+        currentImages = ImageUtils.getImageFiles(dir);
+        currentDirLabel.setText(dir.getAbsolutePath());
+        imageCountLabel.setText(String.valueOf(currentImages.size()));
+        infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));
+        selectedImages.clear();
 
-        if (files != null) {
-            imageCountLabel.setText(String.valueOf(files.length));
-            currentDirLabel.setText(dir.getAbsolutePath());
-            
-            // 计算图片显示大小
-            double containerWidth = imageFlowPane.getWidth();
-            double imageWidth = (containerWidth - 100) / 3; // 减去间距和边距
-            double imageHeight = imageWidth * 0.75; // 保持4:3的宽高比
+        // 设置 FlowPane 为左对齐
+        imageFlowPane.setAlignment(javafx.geometry.Pos.TOP_LEFT);
 
-            for (File file : files) {
-                try {
-                    Image image = new Image(file.toURI().toString());
-                    ImageView imageView = new ImageView(image);
+        // 创建加载任务
+        Task<Void> loadTask = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                int total = currentImages.size();
+                for (int i = 0; i < total; i++) {
+                    if (isCancelled()) {
+                        break;
+                    }
+                    final int current = i + 1;
+                    final File imgFile = currentImages.get(i);
                     
-                    // 设置图片大小
-                    imageView.setFitWidth(imageWidth);
-                    imageView.setFitHeight(imageHeight);
-                    imageView.setPreserveRatio(true);
-                    imageView.setSmooth(true);
-                    
-                    // 设置图片样式
-                    imageView.setStyle("-fx-background-color: white; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e0e0e0; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);");
-                    
-                    // 添加点击事件
-                    imageView.setOnMouseClicked(e -> {
-                        if (e.getButton() == MouseButton.PRIMARY) {
-                            showPhotoInfo(file);
-                        }
-                    });
-                    
-                    // 添加悬停效果
-                    imageView.setOnMouseEntered(e -> {
-                        imageView.setStyle("-fx-background-color: #f5f5f5; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #2196f3; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(33,150,243,0.2), 8, 0, 0, 2);");
-                    });
-                    
-                    imageView.setOnMouseExited(e -> {
-                        imageView.setStyle("-fx-background-color: white; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: #e0e0e0; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);");
+                    // 更新进度
+                    Platform.runLater(() -> {
+                        infoLabel.setText("正在加载: " + imgFile.getName() + " (" + current + "/" + total + ")");
                     });
 
-                    imageFlowPane.getChildren().add(imageView);
-                } catch (Exception e) {
-                    e.printStackTrace();
+                    try {
+                        // 创建缩略图
+                        Image thumb = ImageUtils.createThumbnail(imgFile, 160, 120);
+                        
+                        // 在UI线程中更新界面
+                        Platform.runLater(() -> {
+                            ImageView iv = new ImageView(thumb);
+                            iv.setFitWidth(160);
+                            iv.setFitHeight(120);
+            iv.setPreserveRatio(true);
+                            iv.setSmooth(true);
+                            iv.setCache(true);
+
+            Label nameLabel = new Label(imgFile.getName());
+                            nameLabel.setMaxWidth(160);
+                            nameLabel.setWrapText(true);
+                            nameLabel.setStyle("-fx-text-fill: #333; -fx-font-size: 12px; -fx-alignment: center;");
+                            
+                            VBox vbox = new VBox(5, iv, nameLabel);
+                            vbox.setPrefWidth(180);
+                            vbox.setPrefHeight(180);
+                            vbox.setAlignment(javafx.geometry.Pos.CENTER);
+                            vbox.setStyle("-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;");
+            vbox.setUserData(imgFile);
+
+                            // 添加悬停效果
+                            vbox.setOnMouseEntered(e -> {
+                                vbox.setStyle("-fx-padding: 10; -fx-background-color: #f5f5f5; -fx-background-radius: 5; -fx-border-color: #2196f3; -fx-border-radius: 5; -fx-border-width: 1;");
+                                showPhotoInfo(imgFile);
+                            });
+                            
+                            vbox.setOnMouseExited(e -> {
+                                if (!selectedImages.contains(imgFile)) {
+                                    vbox.setStyle("-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;");
+                                }
+                                clearPhotoInfo();
+                            });
+
+            // 单选/多选
+            vbox.setOnMouseClicked(e -> {
+                if (e.getButton() == MouseButton.PRIMARY) {
+                    if (e.isControlDown()) {
+                        toggleSelection(imgFile, vbox);
+                    } else {
+                        clearSelection();
+                        selectImage(imgFile, vbox);
+                    }
                 }
+            });
+
+            // 右键菜单
+            vbox.setOnContextMenuRequested(e -> {
+                if (!selectedImages.contains(imgFile)) {
+                    clearSelection();
+                    selectImage(imgFile, vbox);
+                }
+                showContextMenu(vbox, imgFile, e.getScreenX(), e.getScreenY());
+            });
+
+            imageFlowPane.getChildren().add(vbox);
+                        });
+                    } catch (Exception e) {
+                        // 记录错误但继续加载其他图片
+                        System.err.println("加载图片失败: " + imgFile.getName() + ", 错误: " + e.getMessage());
+                        Platform.runLater(() -> {
+                            Label errorLabel = new Label("加载失败: " + imgFile.getName());
+                            errorLabel.setStyle("-fx-text-fill: red; -fx-font-size: 12px;");
+                            VBox errorBox = new VBox(errorLabel);
+                            errorBox.setPrefWidth(180);
+                            errorBox.setPrefHeight(180);
+                            errorBox.setAlignment(javafx.geometry.Pos.CENTER);
+                            imageFlowPane.getChildren().add(errorBox);
+                        });
+                    }
+                }
+                return null;
             }
-        }
+        };
+
+        // 启动任务
+        new Thread(loadTask).start();
     }
 
     /**
