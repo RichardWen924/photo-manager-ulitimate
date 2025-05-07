@@ -344,11 +344,14 @@ public class MainController {
                             ImageView iv = new ImageView(thumb);
                             iv.setFitWidth(160);
                             iv.setFitHeight(120);
-            iv.setPreserveRatio(true);
+                            iv.setPreserveRatio(true);
                             iv.setSmooth(true);
                             iv.setCache(true);
 
-            Label nameLabel = new Label(imgFile.getName());
+                            // 设置图片双击事件
+                            handleImageViewClicked(iv, imgFile);
+
+                            Label nameLabel = new Label(imgFile.getName());
                             nameLabel.setMaxWidth(160);
                             nameLabel.setWrapText(true);
                             nameLabel.setStyle("-fx-text-fill: #333; -fx-font-size: 12px; -fx-alignment: center;");
@@ -358,7 +361,7 @@ public class MainController {
                             vbox.setPrefHeight(180);
                             vbox.setAlignment(javafx.geometry.Pos.CENTER);
                             vbox.setStyle("-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;");
-            vbox.setUserData(imgFile);
+                            vbox.setUserData(imgFile);
 
                             // 添加悬停效果
                             vbox.setOnMouseEntered(e -> {
@@ -999,8 +1002,6 @@ public class MainController {
 
     /**
      * 处理图片缩略图的双击事件
-     * @param imageView 被点击的图片视图
-     * @param file 对应的文件对象
      */
     private void handleImageViewClicked(ImageView imageView, File file) {
         imageView.setOnMouseClicked(event -> {
@@ -1029,8 +1030,6 @@ public class MainController {
 
     /**
      * 启动幻灯片播放
-     * @param images 要播放的图片列表
-     * @param startIndex 开始播放的图片索引
      */
     private void startSlideShowWithImage(List<File> images, int startIndex) {
         try {
