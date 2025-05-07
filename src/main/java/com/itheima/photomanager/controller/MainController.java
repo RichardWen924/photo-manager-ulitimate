@@ -35,6 +35,8 @@ import javafx.stage.DirectoryChooser;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TreeItem;
 import com.itheima.photomanager.util.FilterManager;
+import com.itheima.photomanager.util.GifMaker;
+import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,6 +51,7 @@ public class MainController {
     @FXML private Button refreshButton;           // 刷新按钮
     @FXML private Button selectFolderButton;      // 选择文件夹按钮
     @FXML private Button changeBackgroundButton;  // 背景切换按钮
+    @FXML private Button makeGifButton;          // GIF制作按钮
     @FXML private Button sortButton;              // 排序按钮
     @FXML private Button filterButton;
     @FXML private FlowPane imageFlowPane;         // 图片流式布局面板
@@ -104,6 +107,9 @@ public class MainController {
         // 设置背景切换按钮的点击事件
         changeBackgroundButton.setOnAction(e -> showBackgroundDialog());
 
+        // 设置GIF制作按钮的点击事件
+        makeGifButton.setOnAction(e -> makeGif());
+
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
             ContextMenu sortMenu = new ContextMenu();
@@ -146,9 +152,6 @@ public class MainController {
             double y = sortButton.localToScreen(sortButton.getBoundsInLocal()).getMaxY();
             sortMenu.show(sortButton, x, y);
         });
-
-        // 设置按钮样式
-        sortButton.setStyle("-fx-background-color: #2196f3; -fx-text-fill: white; -fx-background-radius: 3;");
 
         // 空白区点击取消选中
         imageFlowPane.setOnMouseClicked(e -> {
@@ -921,6 +924,34 @@ public class MainController {
             errorAlert.setHeaderText("保存文件时出错");
             errorAlert.setContentText("错误信息: " + e.getMessage());
             errorAlert.showAndWait();
+        }
+    }
+
+    /**
+     * 制作GIF
+     * 用途：将选中的图片制作成GIF动画
+     */
+    private void makeGif() {
+        if (selectedImages.isEmpty()) {
+            infoLabel.setText("请先选择要制作GIF的图片");
+            return;
+        }
+
+        // 获取选中图片的Image对象
+        List<Image> images = selectedImages.stream()
+                .map(file -> new Image(file.toURI().toString()))
+                .collect(Collectors.toList());
+
+        // 显示GIF制作对话框
+        boolean success = GifMaker.showGifMakerDialog(
+                (Stage) makeGifButton.getScene().getWindow(),
+                images
+        );
+
+        if (success) {
+            infoLabel.setText("GIF制作成功");
+        } else {
+            infoLabel.setText("GIF制作失败");
         }
     }
 }
