@@ -4,7 +4,7 @@ package com.itheima.photomanager.util;
 
 public class AppFeatureConfig {
     // 控制是否启用幻灯片播放和图片编辑功能
-    private static boolean enableSlideShow = false;
+    private static boolean enableSlideShow = true;
     private static boolean enableImageEdit = false;
     private static boolean enableDirectoryTree = true; // 目录树功能开关，默认关闭
 

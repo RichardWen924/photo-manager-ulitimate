@@ -1,13 +1,198 @@
 package com.itheima.photomanager.controller;
 
+import com.itheima.photomanager.slideshow.SlideShowManager;
+import javafx.animation.PauseTransition;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import java.io.File;
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
+
 /**
  * 幻灯片展示控制器类
  * 功能：实现图片幻灯片展示功能，包括：
- * 1. 全屏幻灯片播放（待实现）
- * 2. 播放控制（播放、暂停、上一张、下一张）（待实现）
- * 3. 播放设置（切换间隔、过渡效果等）（待实现）
- * 4. 播放列表管理（待实现）
+ * 1. 全屏幻灯片播放
+ * 2. 播放控制（播放、暂停、上一张、下一张）
+ * 3. 放大缩小功能
  */
-public class SlideShowController {
-    // 待实现
-} 
+public class SlideShowController implements Initializable {
+
+    @FXML
+    private BorderPane slideShowRoot;
+
+    @FXML
+    private ImageView imageView;
+
+    @FXML
+    private HBox controlBar;
+
+    @FXML
+    private Button prevButton;
+
+    @FXML
+    private Button nextButton;
+
+    @FXML
+    private Button playButton;
+
+    @FXML
+    private Button pauseButton;
+
+    @FXML
+    private Button zoomInButton;
+
+    @FXML
+    private Button zoomOutButton;
+
+    @FXML
+    private Button exitButton;
+
+    @FXML
+    private Label infoLabel;
+
+    private SlideShowManager slideShowManager;
+    private boolean isPlaying = false;
+    private PauseTransition playTransition;
+    private double zoomFactor = 1.0;
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        slideShowManager = new SlideShowManager();
+
+        // 设置图片适应窗口大小
+        imageView.setPreserveRatio(true);
+        imageView.fitWidthProperty().bind(slideShowRoot.widthProperty());
+        imageView.fitHeightProperty().bind(slideShowRoot.heightProperty().subtract(controlBar.heightProperty()));
+
+        // 初始化播放定时器
+        playTransition = new PauseTransition(Duration.seconds(1.5));
+        playTransition.setOnFinished(e -> {
+            if (isPlaying) {
+                showNextImage();
+                playTransition.play();
+            }
+        });
+
+        // 设置按钮事件
+        setupButtonActions();
+    }
+
+    private void setupButtonActions() {
+        prevButton.setOnAction(e -> showPreviousImage());
+        nextButton.setOnAction(e -> showNextImage());
+
+        playButton.setOnAction(e -> {
+            startSlideShow();
+        });
+
+        pauseButton.setOnAction(e -> {
+            stopSlideShow();
+        });
+
+        zoomInButton.setOnAction(e -> {
+            zoomFactor *= 1.2;
+            applyZoom();
+        });
+
+        zoomOutButton.setOnAction(e -> {
+            zoomFactor *= 0.8;
+            applyZoom();
+        });
+
+        exitButton.setOnAction(e -> {
+            stopSlideShow();
+            ((Stage) slideShowRoot.getScene().getWindow()).close();
+        });
+    }
+
+    /**
+     * 初始化幻灯片播放，加载指定目录的图片
+     * @param imageFiles 图片文件列表
+     * @param startIndex 开始播放的图片索引
+     */
+    public void initSlideShow(List<File> imageFiles, int startIndex) {
+        slideShowManager.loadImages(imageFiles);
+        slideShowManager.setCurrentIndex(startIndex);
+        displayCurrentImage();
+    }
+
+    private void showPreviousImage() {
+        if (slideShowManager.hasPrevious()) {
+            slideShowManager.previous();
+            displayCurrentImage();
+        } else {
+            showInfo("已经是第一张图片");
+        }
+    }
+
+    private void showNextImage() {
+        if (slideShowManager.hasNext()) {
+            slideShowManager.next();
+            displayCurrentImage();
+        } else {
+            showInfo("已经是最后一张图片");
+            stopSlideShow();
+        }
+    }
+
+    private void displayCurrentImage() {
+        File currentImage = slideShowManager.getCurrentImage();
+        if (currentImage != null) {
+            Image image = new Image(currentImage.toURI().toString());
+            imageView.setImage(image);
+            zoomFactor = 1.0;
+            applyZoom();
+
+            showInfo("正在显示: " + currentImage.getName() +
+                    " (" + (slideShowManager.getCurrentIndex() + 1) + "/" +
+                    slideShowManager.getImageCount() + ")");
+        }
+    }
+
+    private void startSlideShow() {
+        if (!isPlaying) {
+            isPlaying = true;
+            slideShowManager.startSlideShow();
+            playButton.setDisable(true);
+            pauseButton.setDisable(false);
+            showInfo("开始幻灯片播放");
+            playTransition.play();
+        }
+    }
+
+    private void stopSlideShow() {
+        if (isPlaying) {
+            isPlaying = false;
+            slideShowManager.stopSlideShow();
+            playButton.setDisable(false);
+            pauseButton.setDisable(true);
+            playTransition.stop();
+            showInfo("暂停幻灯片播放");
+        }
+    }
+
+    private void applyZoom() {
+        if (imageView.getImage() == null) return;
+
+        // 使用Scale变换而不是修改fitWidth
+        imageView.setScaleX(zoomFactor);
+        imageView.setScaleY(zoomFactor);
+
+        showInfo("缩放比例: " + String.format("%.1f", zoomFactor * 100) + "%");
+    }
+
+    private void showInfo(String message) {
+        infoLabel.setText(message);
+    }
+}

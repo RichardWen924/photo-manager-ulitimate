@@ -20,8 +20,11 @@ import com.itheima.photomanager.util.SortType;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
@@ -34,6 +37,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.DirectoryChooser;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TreeItem;
+import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
@@ -59,6 +63,8 @@ public class MainController {
     @FXML private Label photoTimeLabel;           // 照片时间标签
     @FXML private BorderPane root;                 // 根布局面板
     @FXML private TreeView<File> directoryTreeView; // 目录树视图
+    @FXML private Button slideShowButton;
+
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
@@ -66,6 +72,7 @@ public class MainController {
     private Set<File> selectedImages = new HashSet<>();             // 选中的图片集合
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
     private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
+    private List<File> currentImageFiles = new ArrayList<>();
 
     /**
      * 初始化方法
@@ -100,6 +107,9 @@ public class MainController {
 
         // 设置背景切换按钮的点击事件
         changeBackgroundButton.setOnAction(e -> showBackgroundDialog());
+
+        // 幻灯片播放按钮事件处理
+        slideShowButton.setOnAction(this::startSlideShow);
 
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
@@ -237,6 +247,7 @@ public class MainController {
         // 清空当前显示
         imageFlowPane.getChildren().clear();
         currentImages = ImageUtils.getImageFiles(dir);
+        currentImageFiles = new ArrayList<>(currentImages);
         currentDirLabel.setText(dir.getAbsolutePath());
         imageCountLabel.setText(String.valueOf(currentImages.size()));
         infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));
@@ -891,6 +902,55 @@ public class MainController {
             errorAlert.setHeaderText("保存文件时出错");
             errorAlert.setContentText("错误信息: " + e.getMessage());
             errorAlert.showAndWait();
+        }
+    }
+
+    /**
+     * 处理图片缩略图的双击事件
+     * @param imageView 被点击的图片视图
+     * @param file 对应的文件对象
+     */
+    private void handleImageViewClicked(ImageView imageView, File file) {
+        imageView.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                // 双击图片启动幻灯片
+                int index = currentImageFiles.indexOf(file);
+                if (index >= 0) {
+                    startSlideShowWithImage(index);
+                }
+            }
+        });
+    }
+
+    /**
+     * 幻灯片播放按钮事件处理
+     */
+    private void startSlideShow(ActionEvent event) {
+        if (!currentImageFiles.isEmpty()) {
+            startSlideShowWithImage(0);  // 从第一张图片开始播放
+        }
+    }
+
+    /**
+     * 启动幻灯片播放
+     * @param startIndex 开始播放的图片索引
+     */
+    private void startSlideShowWithImage(int startIndex) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/slide_show_view.fxml"));
+            Parent root = loader.load();
+
+            SlideShowController controller = loader.getController();
+            controller.initSlideShow(currentImageFiles, startIndex);
+
+            Stage stage = new Stage();
+            stage.setTitle("幻灯片播放");
+            stage.setScene(new Scene(root));
+            stage.setMaximized(true);  // 全屏显示
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            // 显示错误信息
         }
     }
 }

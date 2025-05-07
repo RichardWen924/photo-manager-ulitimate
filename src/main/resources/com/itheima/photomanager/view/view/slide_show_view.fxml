@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane fx:id="slideShowRoot" xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.SlideShowController" style="-fx-background-color: black;">
+    <center>
+        <ImageView fx:id="imageView" preserveRatio="true" />
+    </center>
+    <bottom>
+        <VBox alignment="BOTTOM_CENTER" translateY="-40">
+            <Label fx:id="infoLabel" style="-fx-text-fill: white; -fx-padding: 5; -fx-font-size: 14px;" />
+            <HBox fx:id="controlBar" alignment="CENTER" spacing="10" style="-fx-padding: 10; -fx-background-color: rgba(0,0,0,0.7);">
+                <Button fx:id="prevButton" text="上一张"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="nextButton" text="下一张"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="playButton" text="播放"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="pauseButton" text="暂停" disable="true"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="zoomInButton" text="放大"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="zoomOutButton" text="缩小"
+                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <Button fx:id="exitButton" text="退出"
+                        style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>
