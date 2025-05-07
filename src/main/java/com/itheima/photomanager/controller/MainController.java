@@ -34,6 +34,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.DirectoryChooser;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TreeItem;
+import com.itheima.photomanager.util.FilterManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,6 +50,7 @@ public class MainController {
     @FXML private Button selectFolderButton;      // 选择文件夹按钮
     @FXML private Button changeBackgroundButton;  // 背景切换按钮
     @FXML private Button sortButton;              // 排序按钮
+    @FXML private Button filterButton;
     @FXML private FlowPane imageFlowPane;         // 图片流式布局面板
     @FXML private Label currentDirLabel;          // 当前目录标签
     @FXML private Label imageCountLabel;          // 图片数量标签
@@ -66,6 +68,7 @@ public class MainController {
     private Set<File> selectedImages = new HashSet<>();             // 选中的图片集合
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
     private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
+    private FilterManager filterManager;
 
     /**
      * 初始化方法
@@ -196,6 +199,29 @@ public class MainController {
                 });
             }
         });
+
+        // 初始化筛选管理器
+        filterManager = new FilterManager();
+        
+        // 设置筛选按钮的点击事件
+        filterButton.setOnAction(e -> {
+            ContextMenu filterMenu = new ContextMenu();
+            String[] types = filterManager.getSupportedTypes();
+            
+            for (String type : types) {
+                CheckMenuItem item = new CheckMenuItem(type.toUpperCase());
+                item.setSelected(filterManager.getSelectedTypes().contains(type.toLowerCase()));
+                item.setOnAction(event -> {
+                    filterManager.toggleType(type);
+                    refreshCurrentDirectory();
+                });
+                filterMenu.getItems().add(item);
+            }
+            
+            double x = filterButton.localToScreen(filterButton.getBoundsInLocal()).getMinX();
+            double y = filterButton.localToScreen(filterButton.getBoundsInLocal()).getMaxY();
+            filterMenu.show(filterButton, x, y);
+        });
     }
 
     /**
@@ -237,6 +263,10 @@ public class MainController {
         // 清空当前显示
         imageFlowPane.getChildren().clear();
         currentImages = ImageUtils.getImageFiles(dir);
+        
+        // 应用筛选
+        currentImages = filterManager.filterFiles(currentImages);
+        
         currentDirLabel.setText(dir.getAbsolutePath());
         imageCountLabel.setText(String.valueOf(currentImages.size()));
         infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));

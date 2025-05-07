@@ -57,8 +57,12 @@
                 <Label text="图片数量：" style="-fx-text-fill: #666;"/>
                 <Label fx:id="imageCountLabel" text="0" style="-fx-text-fill: #333;"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="sortButton" text="排序" 
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button fx:id="sortButton" text="排序" 
+                            style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;"/>
+                    <Button fx:id="filterButton" text="筛选" 
+                            style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;"/>
+                </HBox>
             </HBox>
             <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
                 <FlowPane fx:id="imageFlowPane" hgap="20" vgap="20" style="-fx-padding: 20; -fx-alignment: center;"/>
