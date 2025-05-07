@@ -86,6 +86,38 @@ public class SlideShowController implements Initializable {
 
         // 设置按钮事件
         setupButtonActions();
+
+        // 鼠标滚轮缩放功能
+        setupMouseWheelZoom();
+    }
+
+    /**
+     * 设置鼠标滚轮缩放功能
+     */
+    private void setupMouseWheelZoom() {
+        slideShowRoot.setOnScroll(event -> {
+            if (event.isControlDown()) {
+                // 控制缩放速度的系数
+                double zoomFactor = 0.05;
+
+                if (event.getDeltaY() > 0) {
+                    // 向上滚动，放大图片
+                    this.zoomFactor *= (1 + zoomFactor);
+                } else if (event.getDeltaY() < 0) {
+                    // 向下滚动，缩小图片
+                    this.zoomFactor *= (1 - zoomFactor);
+                }
+
+                // 限制缩放范围
+                this.zoomFactor = Math.max(0.1, Math.min(this.zoomFactor, 10.0));
+
+                // 应用缩放
+                applyZoom();
+
+                // 消费事件，防止传播
+                event.consume();
+            }
+        });
     }
 
     private void setupButtonActions() {
