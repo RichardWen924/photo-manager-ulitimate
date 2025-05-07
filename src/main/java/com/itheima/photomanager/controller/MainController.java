@@ -20,8 +20,11 @@ import com.itheima.photomanager.util.SortType;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
@@ -67,6 +70,7 @@ public class MainController {
     @FXML private Label photoTimeLabel;           // 照片时间标签
     @FXML private BorderPane root;                 // 根布局面板
     @FXML private TreeView<File> directoryTreeView; // 目录树视图
+    @FXML private Button slideShowButton;           // 幻灯片播放按钮
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
@@ -75,6 +79,7 @@ public class MainController {
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
     private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
     private FilterManager filterManager;
+    private List<File> currentImageFiles = new ArrayList<>();
 
     /**
      * 初始化方法
@@ -112,6 +117,9 @@ public class MainController {
 
         // 设置GIF制作按钮的点击事件
         makeGifButton.setOnAction(e -> makeGif());
+
+        // 设置幻灯片播放按钮的点击事件
+        slideShowButton.setOnAction(e -> startSlideShow());
 
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
@@ -257,6 +265,7 @@ public class MainController {
             filterMenu.show(filterButton, x, y);
         });
     }
+
 
     /**
      * 刷新当前目录
@@ -985,6 +994,60 @@ public class MainController {
             infoLabel.setText("GIF制作成功");
         } else {
             infoLabel.setText("GIF制作失败");
+        }
+    }
+
+    /**
+     * 处理图片缩略图的双击事件
+     * @param imageView 被点击的图片视图
+     * @param file 对应的文件对象
+     */
+    private void handleImageViewClicked(ImageView imageView, File file) {
+        imageView.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                // 双击图片启动幻灯片
+                int index = currentImages.indexOf(file);
+                if (index >= 0) {
+                    startSlideShowWithImage(currentImages, index);
+                }
+            }
+        });
+    }
+
+    /**
+     * 幻灯片播放按钮事件处理
+     */
+    private void startSlideShow() {
+        if (currentImages.isEmpty()) {
+            infoLabel.setText("当前目录没有可播放的图片");
+            return;
+        }
+
+        List<File> imagesToShow = !selectedImages.isEmpty() ? selectedImages : currentImages;
+        startSlideShowWithImage(imagesToShow, 0);  // 从第一张图片开始播放
+    }
+
+    /**
+     * 启动幻灯片播放
+     * @param images 要播放的图片列表
+     * @param startIndex 开始播放的图片索引
+     */
+    private void startSlideShowWithImage(List<File> images, int startIndex) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/slide_show_view.fxml"));
+            Parent root = loader.load();
+
+            SlideShowController controller = loader.getController();
+            controller.initSlideShow(images, startIndex);
+
+            Stage stage = new Stage();
+            stage.setTitle("幻灯片播放");
+            stage.setScene(new Scene(root));
+            stage.setMaximized(true);  // 全屏显示
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            infoLabel.setText("启动幻灯片播放失败: " + e.getMessage());
         }
     }
 }
