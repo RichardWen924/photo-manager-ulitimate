@@ -20,11 +20,8 @@ import com.itheima.photomanager.util.SortType;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
-import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
@@ -37,7 +34,12 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.DirectoryChooser;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TreeItem;
+import com.itheima.photomanager.util.FilterManager;
+import com.itheima.photomanager.util.GifMaker;
 import javafx.stage.Stage;
+import javafx.scene.layout.StackPane;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 
 import java.io.File;
 import java.io.IOException;
@@ -52,7 +54,9 @@ public class MainController {
     @FXML private Button refreshButton;           // 刷新按钮
     @FXML private Button selectFolderButton;      // 选择文件夹按钮
     @FXML private Button changeBackgroundButton;  // 背景切换按钮
+    @FXML private Button makeGifButton;          // GIF制作按钮
     @FXML private Button sortButton;              // 排序按钮
+    @FXML private Button filterButton;
     @FXML private FlowPane imageFlowPane;         // 图片流式布局面板
     @FXML private Label currentDirLabel;          // 当前目录标签
     @FXML private Label imageCountLabel;          // 图片数量标签
@@ -63,16 +67,14 @@ public class MainController {
     @FXML private Label photoTimeLabel;           // 照片时间标签
     @FXML private BorderPane root;                 // 根布局面板
     @FXML private TreeView<File> directoryTreeView; // 目录树视图
-    @FXML private Button slideShowButton;
-
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
     private List<File> currentImages = new ArrayList<>();             // 当前目录下的图片列表
-    private Set<File> selectedImages = new HashSet<>();             // 选中的图片集合
+    private List<File> selectedImages = new ArrayList<>();           // 选中的图片列表（保持选中顺序）
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
     private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
-    private List<File> currentImageFiles = new ArrayList<>();
+    private FilterManager filterManager;
 
     /**
      * 初始化方法
@@ -82,7 +84,7 @@ public class MainController {
     public void initialize() {
         // 初始化成员变量
         currentImages = new ArrayList<>();
-        selectedImages = new HashSet<>();
+        selectedImages = new ArrayList<>();
         clipboard = new ArrayList<>();
 
         // 初始化目录树管理器
@@ -108,8 +110,8 @@ public class MainController {
         // 设置背景切换按钮的点击事件
         changeBackgroundButton.setOnAction(e -> showBackgroundDialog());
 
-        // 幻灯片播放按钮事件处理
-        slideShowButton.setOnAction(this::startSlideShow);
+        // 设置GIF制作按钮的点击事件
+        makeGifButton.setOnAction(e -> makeGif());
 
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
@@ -154,9 +156,6 @@ public class MainController {
             sortMenu.show(sortButton, x, y);
         });
 
-        // 设置按钮样式
-        sortButton.setStyle("-fx-background-color: #2196f3; -fx-text-fill: white; -fx-background-radius: 3;");
-
         // 空白区点击取消选中
         imageFlowPane.setOnMouseClicked(e -> {
             if (e.getTarget() == imageFlowPane) {
@@ -178,7 +177,21 @@ public class MainController {
                     // Ctrl+V 粘贴
                     if (!clipboard.isEmpty() && currentDir != null) {
                         copyFiles(clipboard, currentDir);
-                }
+                    }
+                } else if (e.getCode() == KeyCode.A) {
+                    // Ctrl+A 全选
+                    if (!currentImages.isEmpty()) {
+                        clearSelection();
+                        for (File imgFile : currentImages) {
+                            for (var node : imageFlowPane.getChildren()) {
+                                if (node instanceof VBox && imgFile.equals(node.getUserData())) {
+                                    selectImage(imgFile, (VBox) node);
+                                    break;
+                                }
+                            }
+                        }
+                        infoLabel.setText("已全选 " + currentImages.size() + " 张图片");
+                    }
                 }
             }
         });
@@ -200,11 +213,48 @@ public class MainController {
                             // Ctrl+V 粘贴
                             if (!clipboard.isEmpty() && currentDir != null) {
                                 copyFiles(clipboard, currentDir);
-            }
+                            }
+                        } else if (e.getCode() == KeyCode.A) {
+                            // Ctrl+A 全选
+                            if (!currentImages.isEmpty()) {
+                                clearSelection();
+                                for (File imgFile : currentImages) {
+                                    for (var node : imageFlowPane.getChildren()) {
+                                        if (node instanceof VBox && imgFile.equals(node.getUserData())) {
+                                            selectImage(imgFile, (VBox) node);
+                                            break;
+                                        }
+                                    }
+                                }
+                                infoLabel.setText("已全选 " + currentImages.size() + " 张图片");
+                            }
                         }
                     }
                 });
             }
+        });
+
+        // 初始化筛选管理器
+        filterManager = new FilterManager();
+        
+        // 设置筛选按钮的点击事件
+        filterButton.setOnAction(e -> {
+            ContextMenu filterMenu = new ContextMenu();
+            String[] types = filterManager.getSupportedTypes();
+            
+            for (String type : types) {
+                CheckMenuItem item = new CheckMenuItem(type.toUpperCase());
+                item.setSelected(filterManager.getSelectedTypes().contains(type.toLowerCase()));
+                item.setOnAction(event -> {
+                    filterManager.toggleType(type);
+                    refreshCurrentDirectory();
+                });
+                filterMenu.getItems().add(item);
+            }
+            
+            double x = filterButton.localToScreen(filterButton.getBoundsInLocal()).getMinX();
+            double y = filterButton.localToScreen(filterButton.getBoundsInLocal()).getMaxY();
+            filterMenu.show(filterButton, x, y);
         });
     }
 
@@ -247,7 +297,10 @@ public class MainController {
         // 清空当前显示
         imageFlowPane.getChildren().clear();
         currentImages = ImageUtils.getImageFiles(dir);
-        currentImageFiles = new ArrayList<>(currentImages);
+        
+        // 应用筛选
+        currentImages = filterManager.filterFiles(currentImages);
+        
         currentDirLabel.setText(dir.getAbsolutePath());
         imageCountLabel.setText(String.valueOf(currentImages.size()));
         infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));
@@ -363,7 +416,9 @@ public class MainController {
      * @param vbox 图片的显示容器
      */
     private void selectImage(File imgFile, VBox vbox) {
-        selectedImages.add(imgFile);
+        if (!selectedImages.contains(imgFile)) {
+            selectedImages.add(imgFile);
+        }
         vbox.setStyle("-fx-padding: 10; -fx-background-color: #e3f2fd; -fx-background-radius: 5; -fx-border-color: #2196f3; -fx-border-radius: 5; -fx-border-width: 2;");
         updateInfo();
     }
@@ -906,51 +961,30 @@ public class MainController {
     }
 
     /**
-     * 处理图片缩略图的双击事件
-     * @param imageView 被点击的图片视图
-     * @param file 对应的文件对象
+     * 制作GIF
+     * 用途：将选中的图片制作成GIF动画
      */
-    private void handleImageViewClicked(ImageView imageView, File file) {
-        imageView.setOnMouseClicked(event -> {
-            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
-                // 双击图片启动幻灯片
-                int index = currentImageFiles.indexOf(file);
-                if (index >= 0) {
-                    startSlideShowWithImage(index);
-                }
-            }
-        });
-    }
-
-    /**
-     * 幻灯片播放按钮事件处理
-     */
-    private void startSlideShow(ActionEvent event) {
-        if (!currentImageFiles.isEmpty()) {
-            startSlideShowWithImage(0);  // 从第一张图片开始播放
+    private void makeGif() {
+        if (selectedImages.isEmpty()) {
+            infoLabel.setText("请先选择要制作GIF的图片");
+            return;
         }
-    }
 
-    /**
-     * 启动幻灯片播放
-     * @param startIndex 开始播放的图片索引
-     */
-    private void startSlideShowWithImage(int startIndex) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/slide_show_view.fxml"));
-            Parent root = loader.load();
+        // 获取选中图片的Image对象，保持选中顺序
+        List<Image> images = selectedImages.stream()
+                .map(file -> new Image(file.toURI().toString()))
+                .collect(Collectors.toList());
 
-            SlideShowController controller = loader.getController();
-            controller.initSlideShow(currentImageFiles, startIndex);
+        // 显示GIF制作对话框
+        boolean success = GifMaker.showGifMakerDialog(
+                (Stage) makeGifButton.getScene().getWindow(),
+                images
+        );
 
-            Stage stage = new Stage();
-            stage.setTitle("幻灯片播放");
-            stage.setScene(new Scene(root));
-            stage.setMaximized(true);  // 全屏显示
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
-            // 显示错误信息
+        if (success) {
+            infoLabel.setText("GIF制作成功");
+        } else {
+            infoLabel.setText("GIF制作失败");
         }
     }
 }

@@ -32,7 +32,7 @@ public class ImageUtils {
         }));
     }
 
-    // 生成缩略图（不依赖SwingFXUtils）
+    // 生成缩略图
     public static Image createThumbnail(File file, int width, int height) {
         try (FileInputStream fis = new FileInputStream(file)) {
             // 直接用JavaFX的Image构造方法进行缩放
