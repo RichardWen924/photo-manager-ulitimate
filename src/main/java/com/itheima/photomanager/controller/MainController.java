@@ -37,6 +37,9 @@ import javafx.scene.control.TreeItem;
 import com.itheima.photomanager.util.FilterManager;
 import com.itheima.photomanager.util.GifMaker;
 import javafx.stage.Stage;
+import javafx.scene.layout.StackPane;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 
 import java.io.File;
 import java.io.IOException;
@@ -68,7 +71,7 @@ public class MainController {
     // 成员变量
     private File currentDir;                      // 当前选中的目录
     private List<File> currentImages = new ArrayList<>();             // 当前目录下的图片列表
-    private Set<File> selectedImages = new HashSet<>();             // 选中的图片集合
+    private List<File> selectedImages = new ArrayList<>();           // 选中的图片列表（保持选中顺序）
     private List<File> clipboard = new ArrayList<>();                 // 剪贴板，用于复制粘贴操作
     private DirectoryTreeManager directoryTreeManager;               // 目录树管理器
     private FilterManager filterManager;
@@ -81,7 +84,7 @@ public class MainController {
     public void initialize() {
         // 初始化成员变量
         currentImages = new ArrayList<>();
-        selectedImages = new HashSet<>();
+        selectedImages = new ArrayList<>();
         clipboard = new ArrayList<>();
 
         // 初始化目录树管理器
@@ -174,7 +177,21 @@ public class MainController {
                     // Ctrl+V 粘贴
                     if (!clipboard.isEmpty() && currentDir != null) {
                         copyFiles(clipboard, currentDir);
-                }
+                    }
+                } else if (e.getCode() == KeyCode.A) {
+                    // Ctrl+A 全选
+                    if (!currentImages.isEmpty()) {
+                        clearSelection();
+                        for (File imgFile : currentImages) {
+                            for (var node : imageFlowPane.getChildren()) {
+                                if (node instanceof VBox && imgFile.equals(node.getUserData())) {
+                                    selectImage(imgFile, (VBox) node);
+                                    break;
+                                }
+                            }
+                        }
+                        infoLabel.setText("已全选 " + currentImages.size() + " 张图片");
+                    }
                 }
             }
         });
@@ -196,7 +213,21 @@ public class MainController {
                             // Ctrl+V 粘贴
                             if (!clipboard.isEmpty() && currentDir != null) {
                                 copyFiles(clipboard, currentDir);
-            }
+                            }
+                        } else if (e.getCode() == KeyCode.A) {
+                            // Ctrl+A 全选
+                            if (!currentImages.isEmpty()) {
+                                clearSelection();
+                                for (File imgFile : currentImages) {
+                                    for (var node : imageFlowPane.getChildren()) {
+                                        if (node instanceof VBox && imgFile.equals(node.getUserData())) {
+                                            selectImage(imgFile, (VBox) node);
+                                            break;
+                                        }
+                                    }
+                                }
+                                infoLabel.setText("已全选 " + currentImages.size() + " 张图片");
+                            }
                         }
                     }
                 });
@@ -385,7 +416,9 @@ public class MainController {
      * @param vbox 图片的显示容器
      */
     private void selectImage(File imgFile, VBox vbox) {
-        selectedImages.add(imgFile);
+        if (!selectedImages.contains(imgFile)) {
+            selectedImages.add(imgFile);
+        }
         vbox.setStyle("-fx-padding: 10; -fx-background-color: #e3f2fd; -fx-background-radius: 5; -fx-border-color: #2196f3; -fx-border-radius: 5; -fx-border-width: 2;");
         updateInfo();
     }
@@ -937,7 +970,7 @@ public class MainController {
             return;
         }
 
-        // 获取选中图片的Image对象
+        // 获取选中图片的Image对象，保持选中顺序
         List<Image> images = selectedImages.stream()
                 .map(file -> new Image(file.toURI().toString()))
                 .collect(Collectors.toList());
