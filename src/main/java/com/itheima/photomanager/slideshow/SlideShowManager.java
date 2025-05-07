@@ -34,7 +34,6 @@ public class SlideShowManager {
             return;
         }
         isPlaying = true;
-        System.out.println("开始幻灯片播放...");
     }
 
     /**
@@ -42,7 +41,6 @@ public class SlideShowManager {
      */
     public void stopSlideShow() {
         isPlaying = false;
-        System.out.println("停止幻灯片播放...");
     }
 
     /**
@@ -110,10 +108,4 @@ public class SlideShowManager {
         return imageFiles.size();
     }
 
-    /**
-     * 判断是否在播放中
-     */
-    public boolean isPlaying() {
-        return isPlaying;
-    }
 }
