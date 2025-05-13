@@ -2,12 +2,15 @@ package com.itheima.photomanager.controller;
 
 import com.itheima.photomanager.slideshow.SlideShowManager;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -147,6 +150,37 @@ public class SlideShowController implements Initializable {
         slideShowManager.loadImages(imageFiles);
         slideShowManager.setCurrentIndex(startIndex);
         displayCurrentImage();
+
+        // 设置键盘事件监听器
+        Platform.runLater(() -> {
+            Scene scene = slideShowRoot.getScene();
+            if (scene != null) {
+                scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                    switch (event.getCode()) {
+                        case LEFT:
+                            prevButton.fire();
+                            event.consume();
+                            break;
+                        case RIGHT:
+                            nextButton.fire();
+                            event.consume();
+                            break;
+                        case SPACE:
+                            if (isPlaying) {
+                                pauseButton.fire();
+                            } else {
+                                playButton.fire();
+                            }
+                            event.consume();
+                            break;
+                        case ESCAPE:
+                            exitButton.fire();
+                            event.consume();
+                            break;
+                    }
+                });
+            }
+        });
     }
 
     private void showPreviousImage() {
