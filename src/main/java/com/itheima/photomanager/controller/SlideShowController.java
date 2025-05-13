@@ -4,7 +4,6 @@ import com.itheima.photomanager.slideshow.SlideShowManager;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -28,43 +27,25 @@ import java.util.ResourceBundle;
  */
 public class SlideShowController implements Initializable {
 
-    @FXML
-    private BorderPane slideShowRoot;
-
-    @FXML
-    private ImageView imageView;
-
-    @FXML
-    private HBox controlBar;
-
-    @FXML
-    private Button prevButton;
-
-    @FXML
-    private Button nextButton;
-
-    @FXML
-    private Button playButton;
-
-    @FXML
-    private Button pauseButton;
-
-    @FXML
-    private Button zoomInButton;
-
-    @FXML
-    private Button zoomOutButton;
-
-    @FXML
-    private Button exitButton;
-
-    @FXML
-    private Label infoLabel;
+    @FXML private BorderPane slideShowRoot; // 根布局
+    @FXML private ImageView imageView;      // 图片展示区域
+    @FXML private HBox controlBar;          // 控制按钮区域
+    @FXML private Button prevButton;        // 上一张按钮
+    @FXML private Button nextButton;        // 下一张按钮
+    @FXML private Button playButton;        // 播放按钮
+    @FXML private Button pauseButton;       // 暂停按钮
+    @FXML private Button zoomInButton;      // 放大按钮
+    @FXML private Button zoomOutButton;     // 缩小按钮
+    @FXML private Button rotateLeftButton;  // 逆时针旋转按钮
+    @FXML private Button rotateRightButton; // 顺时针旋转按钮
+    @FXML private Button exitButton;        // 退出按钮
+    @FXML private Label infoLabel;          // 信息提示标签
 
     private SlideShowManager slideShowManager;
     private boolean isPlaying = false;
     private PauseTransition playTransition;
     private double zoomFactor = 1.0;
+    private double rotationAngle = 0.0;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -91,34 +72,6 @@ public class SlideShowController implements Initializable {
         setupMouseWheelZoom();
     }
 
-    /**
-     * 设置鼠标滚轮缩放功能
-     */
-    private void setupMouseWheelZoom() {
-        slideShowRoot.setOnScroll(event -> {
-            if (event.isControlDown()) {
-                // 控制缩放速度的系数
-                double zoomFactor = 0.05;
-
-                if (event.getDeltaY() > 0) {
-                    // 向上滚动，放大图片
-                    this.zoomFactor *= (1 + zoomFactor);
-                } else if (event.getDeltaY() < 0) {
-                    // 向下滚动，缩小图片
-                    this.zoomFactor *= (1 - zoomFactor);
-                }
-
-                // 限制缩放范围
-                this.zoomFactor = Math.max(0.1, Math.min(this.zoomFactor, 10.0));
-
-                // 应用缩放
-                applyZoom();
-
-                // 消费事件，防止传播
-                event.consume();
-            }
-        });
-    }
 
     private void setupButtonActions() {
         prevButton.setOnAction(e -> showPreviousImage());
@@ -142,9 +95,44 @@ public class SlideShowController implements Initializable {
             applyZoom();
         });
 
+        rotateLeftButton.setOnAction(e -> {
+            rotationAngle -= 90;
+            applyRotation();
+        });
+
+        rotateRightButton.setOnAction(e -> {
+            rotationAngle += 90;
+            applyRotation();
+        });
+
         exitButton.setOnAction(e -> {
             stopSlideShow();
             ((Stage) slideShowRoot.getScene().getWindow()).close();
+        });
+    }
+
+    /**
+     * 设置鼠标滚轮缩放功能
+     */
+    private void setupMouseWheelZoom() {
+        slideShowRoot.setOnScroll(event -> {
+            if (event.isControlDown()) {
+                // 控制缩放速度的系数
+                double zoomFactor = 0.05;
+
+                if (event.getDeltaY() > 0) {
+                    // 向上滚动，放大图片
+                    this.zoomFactor *= (1 + zoomFactor);
+                } else if (event.getDeltaY() < 0) {
+                    // 向下滚动，缩小图片
+                    this.zoomFactor *= (1 - zoomFactor);
+                }
+                // 限制缩放范围
+                this.zoomFactor = Math.max(0.1, Math.min(this.zoomFactor, 10.0));
+
+                applyZoom();
+                event.consume();
+            }
         });
     }
 
@@ -185,6 +173,8 @@ public class SlideShowController implements Initializable {
             imageView.setImage(image);
             zoomFactor = 1.0;
             applyZoom();
+            rotationAngle = 0.0;
+            applyRotation();
 
             showInfo("正在显示: " + currentImage.getName() +
                     " (" + (slideShowManager.getCurrentIndex() + 1) + "/" +
@@ -217,11 +207,17 @@ public class SlideShowController implements Initializable {
     private void applyZoom() {
         if (imageView.getImage() == null) return;
 
-        // 使用Scale变换而不是修改fitWidth
         imageView.setScaleX(zoomFactor);
         imageView.setScaleY(zoomFactor);
 
         showInfo("缩放比例: " + String.format("%.1f", zoomFactor * 100) + "%");
+    }
+
+    private void applyRotation() {
+        if (imageView.getImage() == null) return;
+
+        imageView.setRotate(rotationAngle);
+        showInfo("旋转角度: " + rotationAngle + "°");
     }
 
     private void showInfo(String message) {

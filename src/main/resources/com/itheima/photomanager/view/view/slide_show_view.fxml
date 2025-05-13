@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 
+<?import javafx.scene.image.Image?>
 <BorderPane fx:id="slideShowRoot" xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.SlideShowController" style="-fx-background-color: #363635;">
     <center>
         <ImageView fx:id="imageView" preserveRatio="true" />
@@ -11,21 +12,97 @@
     <bottom>
         <VBox alignment="BOTTOM_CENTER" translateY="-30">
             <Label fx:id="infoLabel" style="-fx-text-fill: white; -fx-padding: 5; -fx-font-size: 14px;" />
-            <HBox fx:id="controlBar" alignment="CENTER" spacing="10" style="-fx-padding: 10; -fx-background-color: #363635;">
-                <Button fx:id="prevButton" text="上一张"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="nextButton" text="下一张"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="playButton" text="播放"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="pauseButton" text="暂停" disable="true"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="zoomInButton" text="放大"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="zoomOutButton" text="缩小"
-                        style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-                <Button fx:id="exitButton" text="退出"
-                        style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+            <HBox fx:id="controlBar" alignment="CENTER" spacing="10" style="-fx-background-color: #363635;">
+                <Button fx:id="prevButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/arrow_left.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="上一张" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="nextButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/arrow_right.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="下一张" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="playButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/play.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="播放" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="pauseButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/pause.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="暂停" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="zoomInButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/zoom_in.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="放大" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="zoomOutButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/zoom_out.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="缩小" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="rotateLeftButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/rotate_left.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="左转" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="rotateRightButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/rotate_right.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="右转" />
+                    </tooltip>
+                </Button>
+                <Button fx:id="exitButton" style="-fx-background-color: transparent;">
+                    <graphic>
+                        <ImageView>
+                            <Image url="@../icons/close.png" requestedWidth="40" requestedHeight="40" />
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="退出" />
+                    </tooltip>
+                </Button>
             </HBox>
         </VBox>
     </bottom>
