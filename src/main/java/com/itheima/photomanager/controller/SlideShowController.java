@@ -97,11 +97,13 @@ public class SlideShowController implements Initializable {
 
         rotateLeftButton.setOnAction(e -> {
             rotationAngle -= 90;
+            rotationAngle %= 360;
             applyRotation();
         });
 
         rotateRightButton.setOnAction(e -> {
             rotationAngle += 90;
+            rotationAngle %= 360;
             applyRotation();
         });
 
@@ -217,7 +219,8 @@ public class SlideShowController implements Initializable {
         if (imageView.getImage() == null) return;
 
         imageView.setRotate(rotationAngle);
-        showInfo("旋转角度: " + rotationAngle + "°");
+        int displayAngle = (int) rotationAngle;
+        showInfo("旋转角度: " + displayAngle+ "°");
     }
 
     private void showInfo(String message) {
