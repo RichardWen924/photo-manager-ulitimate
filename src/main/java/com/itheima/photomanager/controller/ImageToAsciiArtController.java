@@ -14,29 +14,35 @@ import javafx.stage.Stage;
 
 import java.io.*;
 
+/**
+ * 字符画展示控制类
+ * 1.打开图片
+ * 2.将图片转为字符画
+ * 3.修改字符画的宽度和高度
+ * 4.保存字符画
+ */
 public class ImageToAsciiArtController {
 
-    @FXML private TextArea asciiTextArea;
-    @FXML private ImageView imageView;
-    @FXML private Label imageInfoLabel;
-    @FXML private Label statusLabel;
-    @FXML private Button openButton;
-    @FXML private Button saveButton;
-    @FXML private Button changeButton;
-    @FXML public HBox changeHBox;
-    @FXML private TextField widthField;
-    @FXML private TextField heightField;
-    @FXML private ComboBox<String> charsetComboBox;
+    @FXML private TextArea asciiTextArea; // 用于显示生成的字符画的文本区域
+    @FXML private ImageView imageView;    // 用于显示所选图片的图像视图
+    @FXML private Label imageInfoLabel;   // 用于显示所选图片信息（如尺寸）的标签
+    @FXML private Label statusLabel;      // 用于显示操作状态（如成功或错误信息）的标签
+    @FXML private Button openButton;      // 用于打开图片文件的按钮
+    @FXML private Button saveButton;      // 用于将生成的字符画保存为文本文件的按钮
+    @FXML private Button changeButton;    // 用于更改字符画宽度和高度的按钮
+    @FXML public HBox changeHBox;         // 包含更改图片宽度高度的水平布局容器
+    @FXML private TextField widthField;   // 用于输入字符画期望宽度的文本框
+    @FXML private TextField heightField;  // 用于输入字符画期望高度的文本框
+    @FXML private ComboBox<String> charsetComboBox; // 用于选择生成字符画所用字符集的下拉框
 
-    private Stage primaryStage;
-    private Image currentImage;
+    private Stage primaryStage; // JavaFX 应用的主舞台，用于显示文件选择对话框
+    private Image currentImage; // 当前选中的图片
     private final String[] charsets = {
-            "######$WMgac$uo?;!+=-,.    ",
-            "@%#*+=-:. ",
-            " .:-=+*#%@",
-            " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
+            "######$WMgac$uo?;!+=-,.    ", // 第一种字符集
+            "@%#*+=-:. ", // 第二种字符集
+            " .:-=+*#%@", // 第三种字符集
+            " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$" // 第四种字符集
     };
-
 
     @FXML
     public void initialize(Image image) {
@@ -62,10 +68,9 @@ public class ImageToAsciiArtController {
     }
 
 
-    public void setPrimaryStage(Stage stage) {
-        this.primaryStage = stage;
-    }
-
+    /**
+     * 打开图片
+     */
     private void openImage() {
         FileChooser fileChooser = new FileChooser();
         fileChooser.getExtensionFilters().add(
@@ -88,6 +93,10 @@ public class ImageToAsciiArtController {
             }
         }
     }
+
+    /**
+     * 将图片转为字符画
+     */
 
     private void convertImageToAscii() {
         if (currentImage == null) return;
@@ -112,6 +121,34 @@ public class ImageToAsciiArtController {
         asciiTextArea.setText(asciiArt);
     }
 
+    /**
+     * 改变字符画的宽度和高度
+     */
+
+    private void changeImage(){
+        if(currentImage!= null){
+            try{
+                int width = Integer.parseInt(widthField.getText());
+                int height = Integer.parseInt(heightField.getText());
+                if(width==0 || height==0){
+                    statusLabel.setText("错误: 输入值不能为0，请输入有效的宽度和高度!");
+                    return;
+                }
+                currentImage = new Image(currentImage.getUrl(), width, height, true, true);
+                convertImageToAscii();
+                statusLabel.setText("字符画尺寸已调整!");
+            } catch (NumberFormatException e) {
+                statusLabel.setText("错误: 请输入有效的宽度和高度!");
+            }
+        }
+        else{
+            statusLabel.setText("错误: 没有可更改的图片!");
+        }
+    }
+
+    /**
+     * 保存字符画
+     */
     private void saveAsciiArt() {
         if (asciiTextArea.getText().isEmpty()) {
             statusLabel.setText("错误: 没有可保存的ASCII字符画!");
@@ -136,24 +173,5 @@ public class ImageToAsciiArtController {
         }
     }
 
-    private void changeImage(){
-        if(currentImage!= null){
-            try{
-                int width = Integer.parseInt(widthField.getText());
-                int height = Integer.parseInt(heightField.getText());
-                if(width==0 || height==0){
-                    statusLabel.setText("错误: 输入值不能为0，请输入有效的宽度和高度!");
-                    return;
-                }
-                currentImage = new Image(currentImage.getUrl(), width, height, true, true);
-                convertImageToAscii();
-                statusLabel.setText("字符画尺寸已调整!");
-            } catch (NumberFormatException e) {
-                statusLabel.setText("错误: 请输入有效的宽度和高度!");
-            }
-        }
-        else{
-            statusLabel.setText("错误: 没有可更改的图片!");
-        }
-    }
+
 }
