@@ -12,6 +12,7 @@ package com.itheima.photomanager.controller;
  * 7. 图片编辑功能（待实现）
  * 8. 幻灯片展示功能
  * 9. 制作字符画功能
+ * 10. 图像处理功能
  */
 
 import com.itheima.photomanager.util.ImageUtils;
@@ -39,7 +40,6 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
@@ -65,6 +65,7 @@ public class MainController {
     @FXML private TreeView<File> directoryTreeView; // 目录树视图
     @FXML private Button slideShowButton;           // 幻灯片播放按钮
     @FXML private Button makeImageToAsciiArtButton;//ASCII字符画制作按钮
+    @FXML private Button startImageAdjustButton;//启动图像基本处理按钮
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
@@ -117,6 +118,9 @@ public class MainController {
 
         //设置制作字符画按钮的点击事件
         makeImageToAsciiArtButton.setOnAction(e -> makeImageToAsciiArt());
+
+        //设置启动图像处理的点击事件
+        startImageAdjustButton.setOnAction(e -> startImageAdjust());
 
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
@@ -1051,7 +1055,6 @@ public class MainController {
      * 启动字符画制作
      */
     private void makeImageToAsciiArt(){
-        System.out.println("已经选择了" + selectedImages.size() + "张图像");
         if (selectedImages.isEmpty()) {
             infoLabel.setText("当前没有可制作字符画的图片。");
             return;
@@ -1063,13 +1066,11 @@ public class MainController {
         Image image=new Image(selectedImages.get(0).toURI().toString());
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/ImageToAsciiArt.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_to_ascii_art.fxml"));
 
             Parent root = loader.load();
 
             ImageToAsciiArtController controller = loader.getController();
-            //File selectFile=selectedImages.get(0);
-            //Image selectImage=new Image(selectFile.toURI().toString());
             controller.initialize(image);
             Stage stage=new Stage();
             stage.setTitle("ASCII字符画生成器");
@@ -1083,4 +1084,36 @@ public class MainController {
         }
     }
 
+    /**
+     * 启动图像处理
+     */
+    private void startImageAdjust(){
+        if (selectedImages.isEmpty()) {
+            infoLabel.setText("当前没有选择处理的图片。");
+            return;
+        }
+        if (selectedImages.size()>1) {
+            infoLabel.setText("已选择多张图片，请选择一张图片。");
+            return;
+        }
+        Image image=new Image(selectedImages.get(0).toURI().toString());
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_adjust.fxml"));
+
+            Parent root = loader.load();
+
+            ImageAdjustController controller = loader.getController();
+            controller.initialize(image);
+
+            Stage stage=new Stage();
+            stage.setTitle("图像处理");
+            Scene scene = new Scene(root, 1000, 700);
+            stage.setScene(scene);
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            infoLabel.setText("启动图像处理失败: " + e.getMessage());
+        }
+    }
 }

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.ImageAdjustController">
+    <center>
+        <ImageView fx:id="imageView" />
+    </center>
+    <left>
+        <VBox fx:id="adjustVBox" spacing="10">
+            <Button text="保存图片" onAction="#onSaveImage" style="-fx-cursor:hand"/>
+
+            <!-- 色彩调整 -->
+            <VBox spacing="5">
+                <Label text="亮度:" />
+                <Slider fx:id="brightnessSlider" min="-1" max="1"/>
+                <Label text="对比度:" />
+                <Slider fx:id="contrastSlider" min="-1" max="1"/>
+                <Label text="饱和度:" />
+                <Slider fx:id="saturationSlider" min="-1" max="1"/>
+                <Label text="色相:" />
+                <Slider fx:id="hueSlider" min="-1" max="1"/>
+            </VBox>
+
+            <!-- 尺寸调整 -->
+            <VBox spacing="5">
+                <Label text="调整尺寸:" />
+                <HBox spacing="5">
+                    <Label text="宽度:" />
+                    <TextField fx:id="widthField" prefColumnCount="3"/>
+                    <Label text="高度:" />
+                    <TextField fx:id="heightField" prefColumnCount="3"/>
+                </HBox>
+                <HBox spacing="20">
+                    <Label fx:id="realWidthLabel" text="当前宽度:" />
+                    <Label fx:id="realHeightLabel" text="当前高度:" />
+                </HBox>
+                <HBox spacing="5">
+                    <Label text="保持比例" />
+                    <CheckBox fx:id="preserveRatioCheckBox" selected="true"/>
+                </HBox>
+            </VBox>
+
+            <!-- 旋转 -->
+            <VBox spacing="5">
+                <HBox spacing="5">
+                    <Label text="图片旋转角度:" />
+                    <TextField fx:id="rotateField" prefColumnCount="3"/>
+                </HBox>
+                <Slider fx:id="rotateSlider" min="-180" max="180" majorTickUnit="90" snapToTicks="true" showTickLabels="true" showTickMarks="true" />
+            </VBox>
+
+            <!-- 倾斜 -->
+            <VBox spacing="5">
+                <HBox spacing="5">
+                    <Label text="水平倾斜:" />
+                    <Slider fx:id="horizontalSlider" min="-1" max="1" showTickLabels="true" showTickMarks="true" majorTickUnit="0.5" blockIncrement="0.1"/>
+                </HBox>
+                <HBox spacing="5">
+                    <Label text="垂直倾斜:" />
+                    <Slider fx:id="verticalSlider" min="-1" max="1" showTickLabels="true" showTickMarks="true" majorTickUnit="0.5" blockIncrement="0.1"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </left>
+</BorderPane>

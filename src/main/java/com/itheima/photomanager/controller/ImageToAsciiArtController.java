@@ -166,12 +166,27 @@ public class ImageToAsciiArtController {
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
                 writer.write(asciiTextArea.getText());
                 statusLabel.setText("ASCII字符画已保存到: " + file.getName());
+                showAlert(Alert.AlertType.INFORMATION, "保存成功", "图片已保存到:\n" + file.getAbsolutePath());
             } catch (IOException e) {
                 statusLabel.setText("错误: 保存文件失败!");
+                showAlert(Alert.AlertType.INFORMATION, "保存失败","有问题呀qaq！！");
                 e.printStackTrace();
             }
         }
     }
 
+    /**
+     * 显示弹窗
+     * @param type 类型
+     * @param title 标题
+     * @param message 信息
+     */
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 
 }
