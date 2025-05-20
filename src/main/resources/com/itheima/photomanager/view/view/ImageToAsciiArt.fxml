@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane style="-fx-background-color: #f0f0f0;"  xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.ImageToAsciiArtController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="697.0" spacing="10" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+            <Button fx:id="openButton" style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;" text="打开图片">
+                <cursor>
+                    <Cursor fx:constant="HAND" />
+                </cursor></Button>
+            <Button fx:id="saveButton" prefHeight="29.0" prefWidth="91.0" style="-fx-background-color: #ff9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-pref-width: 120px;" text="保存字符画">
+                <cursor>
+                    <Cursor fx:constant="HAND" />
+                </cursor></Button>
+            <HBox fx:id="changeHBox" cacheShape="false" prefHeight="30.0" prefWidth="363.0" style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-pref-height: 27px;">
+                <Label prefHeight="12.0" prefWidth="91.0" style="-fx-text-fill: white; -fx-padding: 0 10 0 5; -fx-pref-width: 120px;" text="修改字符画宽度:" />
+                <TextField fx:id="widthField" prefHeight="17.0" promptText="宽度" style="-fx-pref-width: 30; -fx-pref-height: 12;" text="0">
+                    <font>
+                        <Font size="9.0" />
+                    </font></TextField>
+                <Label prefHeight="6.0" prefWidth="91.0" style="-fx-text-fill: white; -fx-padding: 0 2 0 5; -fx-pref-width: 120px;" text="修改字符画高度:" />
+                <TextField fx:id="heightField" promptText="高度" style="-fx-pref-width: 30;" text="0">
+                    <font>
+                        <Font size="9.0" />
+                    </font></TextField>
+                <Button fx:id="changeButton" style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 12px; -fx-padding: 2 0 3 10; -fx-background-radius: 5;" text="应用">
+                    <opaqueInsets>
+                        <Insets />
+                    </opaqueInsets>
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor></Button>
+                <opaqueInsets>
+                    <Insets />
+                </opaqueInsets>
+            </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.5">
+            <VBox alignment="CENTER" spacing="10" style="-fx-background-color: white; -fx-padding: 10;">
+                <ImageView fx:id="imageView" fitHeight="300" fitWidth="300" preserveRatio="true" />
+                <Label fx:id="imageInfoLabel" style="-fx-font-size: 12; -fx-text-fill: #666;" />
+            </VBox>
+
+
+            <TextArea fx:id="asciiTextArea" editable="false" style="-fx-font-family: 'Courier New', 'Microsoft YaHei Mono',monospace; -fx-font-size: 8px; -fx-background-color: #f8f8f8;" wrapText="true" />
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER" spacing="10" style="-fx-background-color: #e0e0e0; -fx-padding: 10; ">
+            <Label text="字符集:" />
+            <ComboBox fx:id="charsetComboBox" style="-fx-pref-width: 200;-fx-cursor:hand;" />
+            <Label fx:id="statusLabel" style="-fx-text-fill: #4a6baf; -fx-font-weight: bold;-fx-cursor:hand;" />
+        </HBox>
+    </bottom>
+</BorderPane>

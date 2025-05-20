@@ -13,6 +13,8 @@
                     style="-fx-background-color: #ff9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
             <Button fx:id="slideShowButton" text="幻灯片播放"
                     style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+            <Button fx:id="makeImageToAsciiArtButton" text="制作字符画"
+                    style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
         </HBox>
     </top>
     <left>

@@ -11,4 +11,6 @@ public class ImageEditorManager {
         // 这里后续实现图片编辑逻辑
         System.out.println("打开图片编辑器...");
     }
+
+
 }

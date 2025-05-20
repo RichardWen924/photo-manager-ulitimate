@@ -18,10 +18,7 @@ import com.itheima.photomanager.util.BackgroundUtils;
 import com.itheima.photomanager.util.DirectoryTreeManager;
 import com.itheima.photomanager.util.SortType;
 import javafx.application.Platform;
-import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -35,19 +32,14 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.DirectoryChooser;
-import javafx.beans.value.ChangeListener;
-import javafx.scene.control.TreeItem;
 import com.itheima.photomanager.util.FilterManager;
 import com.itheima.photomanager.util.GifMaker;
 import javafx.stage.Stage;
-import javafx.scene.layout.StackPane;
-import javafx.geometry.Pos;
-import javafx.geometry.Insets;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -71,6 +63,7 @@ public class MainController {
     @FXML private BorderPane root;                 // 根布局面板
     @FXML private TreeView<File> directoryTreeView; // 目录树视图
     @FXML private Button slideShowButton;           // 幻灯片播放按钮
+    @FXML private Button makeImageToAsciiArtButton;//ASCII字符画制作按钮
 
     // 成员变量
     private File currentDir;                      // 当前选中的目录
@@ -120,6 +113,9 @@ public class MainController {
 
         // 设置幻灯片播放按钮的点击事件
         slideShowButton.setOnAction(e -> startSlideShow());
+
+        //设置制作字符画按钮的点击事件
+        makeImageToAsciiArtButton.setOnAction(e -> makeImageToAsciiArt());
 
         // 设置排序按钮的点击事件
         sortButton.setOnAction(e -> {
@@ -1049,4 +1045,41 @@ public class MainController {
             infoLabel.setText("启动幻灯片播放失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 启动字符画制作
+     */
+    private void makeImageToAsciiArt(){
+        System.out.println("已经选择了" + selectedImages.size() + "张图像");
+        if (selectedImages.isEmpty()) {
+            infoLabel.setText("当前没有可制作字符画的图片。");
+            return;
+        }
+        if (selectedImages.size()>1) {
+            infoLabel.setText("已选择多张图片，请选择一张图片制作。");
+            return;
+        }
+        Image image=new Image(selectedImages.get(0).toURI().toString());
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/ImageToAsciiArt.fxml"));
+
+            Parent root = loader.load();
+
+            ImageToAsciiArtController controller = loader.getController();
+            //File selectFile=selectedImages.get(0);
+            //Image selectImage=new Image(selectFile.toURI().toString());
+            controller.initialize(image);
+            Stage stage=new Stage();
+            stage.setTitle("ASCII字符画生成器");
+            Scene scene = new Scene(root, 1000, 700);
+            stage.setScene(scene);
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            infoLabel.setText("制作ASCII字符画失败: " + e.getMessage());
+        }
+    }
+
 }
