@@ -1,57 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-<BorderPane fx:id="root" xmlns:fx="http://javafx.com/fxml" fx:controller="com.itheima.photomanager.controller.MainController" style="-fx-background-color: #f5f5f5;">
+
+<BorderPane fx:id="root" style="-fx-background-color: #f5f5f5;" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.itheima.photomanager.controller.MainController">
     <top>
-        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-            <Button fx:id="refreshButton" text="刷新" 
-                    style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-            <Button fx:id="changeBackgroundButton" text="更换背景" 
-                    style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-            <Button fx:id="makeGifButton" text="制作GIF" 
-                    style="-fx-background-color: #ff9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-            <Button fx:id="slideShowButton" text="幻灯片播放"
-                    style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-            <Button fx:id="makeImageToAsciiArtButton" text="制作字符画"
-                    style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
-            <Button fx:id="startImageAdjustButton" text="图像处理"
-                    style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;"/>
+        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+            <Button fx:id="refreshButton" style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="刷新" />
+            <Button fx:id="changeBackgroundButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="更换背景" />
+            <Button fx:id="makeGifButton" style="-fx-background-color: #ff9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="制作GIF" />
+            <Button fx:id="slideShowButton" style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="幻灯片播放" />
+            <Button fx:id="makeImageToAsciiArtButton" style="-fx-background-color: #f57c00; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="制作字符画" />
+            <Button fx:id="startImageAdjustButton" style="-fx-background-color: #fb8c00; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="图像处理" />
         </HBox>
     </top>
     <left>
-        <VBox spacing="15" prefWidth="250" maxWidth="300" minWidth="200" style="-fx-padding: 15;">
+        <VBox maxWidth="300" minWidth="200" prefWidth="250" spacing="15" style="-fx-padding: 15;">
             <!-- 选择文件夹按钮 -->
-            <Button fx:id="selectFolderButton" text="选择文件夹" 
-                    style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5;"/>
+            <Button fx:id="selectFolderButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5;-fx-cursor:hand;" text="选择文件夹" />
             
             <!-- 目录树区域 -->
-            <VBox fx:id="directoryTreeContainer" spacing="10" VBox.vgrow="ALWAYS" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="目录结构" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
-                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
-                    <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent;"/>
+            <VBox fx:id="directoryTreeContainer" spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;" VBox.vgrow="ALWAYS">
+                <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;" text="目录结构" />
+                <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS">
+                    <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent;" />
                 </ScrollPane>
             </VBox>
             
             <!-- 照片信息区域 -->
             <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="照片信息" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;"/>
+                <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;" text="照片信息" />
                 <VBox spacing="5">
                     <HBox spacing="5">
-                        <Label text="文件名：" style="-fx-text-fill: #666;"/>
-                        <Label fx:id="photoNameLabel" text="" style="-fx-text-fill: #333;"/>
+                        <Label style="-fx-text-fill: #666;" text="文件名：" />
+                        <Label fx:id="photoNameLabel" style="-fx-text-fill: #333;" text="" />
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="大小：" style="-fx-text-fill: #666;"/>
-                        <Label fx:id="photoSizeLabel" text="" style="-fx-text-fill: #333;"/>
+                        <Label style="-fx-text-fill: #666;" text="大小：" />
+                        <Label fx:id="photoSizeLabel" style="-fx-text-fill: #333;" text="" />
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="格式：" style="-fx-text-fill: #666;"/>
-                        <Label fx:id="photoFormatLabel" text="" style="-fx-text-fill: #333;"/>
+                        <Label style="-fx-text-fill: #666;" text="格式：" />
+                        <Label fx:id="photoFormatLabel" style="-fx-text-fill: #333;" text="" />
                     </HBox>
                     <HBox spacing="5">
-                        <Label text="修改时间：" style="-fx-text-fill: #666;"/>
-                        <Label fx:id="photoTimeLabel" text="" style="-fx-text-fill: #333;"/>
+                        <Label style="-fx-text-fill: #666;" text="修改时间：" />
+                        <Label fx:id="photoTimeLabel" style="-fx-text-fill: #333;" text="" />
                     </HBox>
                 </VBox>
             </VBox>
@@ -59,25 +53,23 @@
     </left>
     <center>
         <VBox spacing="10" style="-fx-padding: 15;">
-            <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <Label text="当前目录：" style="-fx-text-fill: #666;"/>
-                <Label fx:id="currentDirLabel" text="" style="-fx-text-fill: #333;"/>
-                <Label text="图片数量：" style="-fx-text-fill: #666;"/>
-                <Label fx:id="imageCountLabel" text="0" style="-fx-text-fill: #333;"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <HBox spacing="10" alignment="CENTER_RIGHT">
-                    <Button fx:id="sortButton" text="排序" 
-                            style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;"/>
-                    <Button fx:id="filterButton" text="筛选" 
-                            style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;"/>
+            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
+                <Label style="-fx-text-fill: #666;" text="当前目录：" />
+                <Label fx:id="currentDirLabel" style="-fx-text-fill: #333;" text="" />
+                <Label style="-fx-text-fill: #666;" text="图片数量：" />
+                <Label fx:id="imageCountLabel" style="-fx-text-fill: #333;" text="0" />
+                <Region HBox.hgrow="ALWAYS" />
+                <HBox alignment="CENTER_RIGHT" spacing="10">
+                    <Button fx:id="sortButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;-fx-cursor:hand;" text="排序" />
+                    <Button fx:id="filterButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-min-width: 80; -fx-pref-width: 80; -fx-max-width: 80;-fx-cursor:hand;" text="筛选" />
                 </HBox>
             </HBox>
-            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
-                <FlowPane fx:id="imageFlowPane" hgap="20" vgap="20" style="-fx-padding: 20; -fx-alignment: center;"/>
+            <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;" VBox.vgrow="ALWAYS">
+                <FlowPane fx:id="imageFlowPane" hgap="20" style="-fx-padding: 20; -fx-alignment: center;" vgap="20" />
             </ScrollPane>
         </VBox>
     </center>
     <bottom>
-        <Label fx:id="infoLabel" style="-fx-padding: 10; -fx-background-color: #e3f2fd; -fx-text-fill: #1976d2; -fx-font-size: 14px;"/>
+        <Label fx:id="infoLabel" style="-fx-padding: 10; -fx-background-color: #e3f2fd; -fx-text-fill: #1976d2; -fx-font-size: 14px;" />
     </bottom>
 </BorderPane>
