@@ -312,6 +312,9 @@ public class MainController {
         // 应用筛选
         currentImages = filterManager.filterFiles(currentImages);
         
+        // 按文件大小排序
+        currentImages.sort((f1, f2) -> Long.compare(f2.length(), f1.length()));
+        
         currentDirLabel.setText(dir.getAbsolutePath());
         imageCountLabel.setText(String.valueOf(currentImages.size()));
         infoLabel.setText("共 " + currentImages.size() + " 张图片，大小 " + formatSize(ImageUtils.getTotalSize(currentImages)));
@@ -593,8 +596,11 @@ public class MainController {
         MenuItem copyItem = new MenuItem("复制 (Ctrl+C)");
         MenuItem pasteItem = new MenuItem("粘贴 (Ctrl+V)");
         MenuItem renameItem = new MenuItem("重命名");
-        MenuItem saveAsItem = new MenuItem("另存为...");  // 新增另存为选项
-        menu.getItems().addAll(deleteItem, copyItem, pasteItem, renameItem, saveAsItem);
+        MenuItem saveAsItem = new MenuItem("另存为...");
+        MenuItem makeAsciiArtItem = new MenuItem("制作字符画");
+        MenuItem imageAdjustItem = new MenuItem("图像处理");
+        MenuItem makeGifItem = new MenuItem("制作GIF");
+        menu.getItems().addAll(deleteItem, copyItem, pasteItem, renameItem, saveAsItem, makeAsciiArtItem, imageAdjustItem, makeGifItem);
 
         // 设置粘贴菜单项的状态
         pasteItem.setDisable(clipboard.isEmpty() || currentDir == null);
@@ -631,10 +637,33 @@ public class MainController {
             }
         });
 
-        // 添加另存为功能
         saveAsItem.setOnAction(e -> {
             if (!selectedImages.isEmpty()) {
                 saveAsFiles(new ArrayList<>(selectedImages));
+            }
+        });
+
+        makeAsciiArtItem.setOnAction(e -> {
+            if (selectedImages.size() == 1) {
+                makeImageToAsciiArt();
+            } else {
+                infoLabel.setText("请选择一张图片制作字符画");
+            }
+        });
+
+        imageAdjustItem.setOnAction(e -> {
+            if (selectedImages.size() == 1) {
+                startImageAdjust();
+            } else {
+                infoLabel.setText("请选择一张图片进行图像处理");
+            }
+        });
+
+        makeGifItem.setOnAction(e -> {
+            if (selectedImages.size() >= 2) {
+                makeGif();
+            } else {
+                infoLabel.setText("请至少选择两张图片制作GIF");
             }
         });
 

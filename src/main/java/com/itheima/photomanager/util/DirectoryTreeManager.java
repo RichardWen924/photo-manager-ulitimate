@@ -11,6 +11,8 @@ import javafx.scene.Node;
 import javafx.scene.layout.Priority;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -254,11 +256,23 @@ public class DirectoryTreeManager {
      */
     private class DirectoryTreeCell extends TreeCell<File> {
         private SVGPath arrow;
+        private ImageView folderIcon;
+        private ImageView photoIcon;
 
         public DirectoryTreeCell() {
             arrow = new SVGPath();
             arrow.setContent("M 0 0 L 8 4 L 0 8 Z");
             arrow.setFill(Color.BLACK);
+            
+            // 加载文件夹图标
+            folderIcon = new ImageView(new Image(getClass().getResourceAsStream("/com/itheima/photomanager/view/icons/folder.png")));
+            folderIcon.setFitWidth(16);
+            folderIcon.setFitHeight(16);
+            
+            // 加载照片图标
+            photoIcon = new ImageView(new Image(getClass().getResourceAsStream("/com/itheima/photomanager/view/icons/photoicon.png")));
+            photoIcon.setFitWidth(16);
+            photoIcon.setFitHeight(16);
         }
 
         @Override
@@ -272,33 +286,23 @@ public class DirectoryTreeManager {
                 setText(item.getName().isEmpty() ? item.getPath() : item.getName());
                 
                 // 设置图标
-                Label icon = new Label();
                 if (item.isDirectory()) {
-                    icon.setText("📁");
                     // 根据展开状态设置颜色
                     TreeItem<File> treeItem = getTreeItem();
                     if (treeItem != null && treeItem.isExpanded()) {
-                        icon.setStyle("-fx-font-size: 14px; -fx-text-fill: #ff0000;");
                         arrow.setFill(Color.RED);
                     } else {
-                        icon.setStyle("-fx-font-size: 14px; -fx-text-fill: #333;");
                         arrow.setFill(Color.BLACK);
                     }
+                    
+                    // 创建包含箭头和文件夹图标的容器
+                    HBox container = new HBox(5);
+                    container.setAlignment(Pos.CENTER_LEFT);
+                    container.getChildren().addAll(arrow, folderIcon);
+                    setGraphic(container);
                 } else if (isImageFile(item)) {
-                    icon.setText("🖼️");
-                    icon.setStyle("-fx-font-size: 14px;");
+                    setGraphic(photoIcon);
                 }
-                
-                // 创建包含箭头和图标的容器
-                HBox container = new HBox(5);
-                container.setAlignment(Pos.CENTER_LEFT);
-                if (item.isDirectory()) {
-                    container.getChildren().addAll(arrow, icon);
-                } else {
-                    container.getChildren().add(icon);
-                }
-                
-                setGraphic(container);
                 
                 // 设置单元格样式
                 setStyle("-fx-padding: 5; -fx-background-color: transparent; -fx-text-fill: #333;");

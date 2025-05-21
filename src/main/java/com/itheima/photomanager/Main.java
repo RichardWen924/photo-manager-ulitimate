@@ -65,8 +65,10 @@ public class Main extends Application {
         Parent root = loader.load();
         Scene scene = new Scene(root);
         primaryStage.setScene(scene);
-        primaryStage.setWidth(1000);
-        primaryStage.setHeight(700);
+        primaryStage.setWidth(1400);  // 增加窗口宽度
+        primaryStage.setHeight(900);  // 增加窗口高度
+        primaryStage.setMinWidth(1200);  // 设置最小宽度
+        primaryStage.setMinHeight(800);  // 设置最小高度
         primaryStage.show();
     }
 

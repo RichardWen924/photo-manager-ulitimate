@@ -15,14 +15,14 @@
         </HBox>
     </top>
     <left>
-        <VBox maxWidth="300" minWidth="200" prefWidth="250" spacing="15" style="-fx-padding: 15;">
+        <VBox maxWidth="400" minWidth="300" prefWidth="350" spacing="15" style="-fx-padding: 15;">
             <!-- 选择文件夹按钮 -->
             <Button fx:id="selectFolderButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5;-fx-cursor:hand;" text="选择文件夹" />
             
             <!-- 目录树区域 -->
             <VBox fx:id="directoryTreeContainer" spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;" VBox.vgrow="ALWAYS">
                 <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333;" text="目录结构" />
-                <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
                     <TreeView fx:id="directoryTreeView" showRoot="true" style="-fx-background-color: transparent;" />
                 </ScrollPane>
             </VBox>
