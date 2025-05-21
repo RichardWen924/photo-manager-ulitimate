@@ -3,15 +3,15 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane fx:id="root" style="-fx-background-color: #f5f5f5;" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="com.itheima.photomanager.controller.MainController">
+<BorderPane fx:id="root" style="-fx-background-color: #f5f5f5;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.itheima.photomanager.controller.MainController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10; -fx-background-color: white; -fx-background-radius: 5; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-border-width: 1;">
             <Button fx:id="refreshButton" style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="刷新" />
             <Button fx:id="changeBackgroundButton" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="更换背景" />
             <Button fx:id="makeGifButton" style="-fx-background-color: #ff9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="制作GIF" />
             <Button fx:id="slideShowButton" style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="幻灯片播放" />
-            <Button fx:id="makeImageToAsciiArtButton" style="-fx-background-color: #f57c00; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="制作字符画" />
-            <Button fx:id="startImageAdjustButton" style="-fx-background-color: #fb8c00; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5;-fx-cursor:hand;" text="图像处理" />
+            <Button fx:id="makeImageToAsciiArtButton" style="-fx-background-color: #607D8B; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-cursor: hand;" text="制作字符画" />
+            <Button fx:id="startImageAdjustButton" style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 5 15; -fx-background-radius: 5; -fx-cursor: hand;" text="图像处理" />
         </HBox>
     </top>
     <left>

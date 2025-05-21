@@ -25,6 +25,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+/**
+ * 图片处理管理器类
+ * 功能：处理图片的亮度，对比度，饱和度，色相，宽度，高度，旋转和倾斜等属性
+ */
+
 public class ImageAdjustController{
     @FXML private ImageView imageView; // 用于显示原始图片和调整后图片的图像视图
     @FXML private VBox adjustVBox; // 包含图片调整控件的垂直布局容器
@@ -158,9 +163,9 @@ public class ImageAdjustController{
 
     /**
      * 显示弹窗
-     * @param type
-     * @param title
-     * @param message
+     * @param type 类型
+     * @param title 弹窗标题
+     * @param message 弹窗信息
      */
     private void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
@@ -170,6 +175,10 @@ public class ImageAdjustController{
         alert.showAndWait();
     }
 
+    /**
+     * 分析图片背景颜色
+     * @return 图片背景颜色的估计颜色
+     */
     private Color getBackgroundColor() {
         WritableImage snapshot = imageView.snapshot(new SnapshotParameters(), null);
         PixelReader pixelReader = snapshot.getPixelReader();

@@ -10,9 +10,10 @@ package com.itheima.photomanager.controller;
  * 5. 文件操作进度显示
  * 6. 背景切换功能
  * 7. 图片编辑功能（待实现）
- * 8. 幻灯片展示功能
- * 9. 制作字符画功能
- * 10. 图像处理功能
+ * 8. GIF制作功能
+ * 9. 幻灯片展示功能
+ * 10. 制作字符画功能
+ * 11. 图像处理功能
  */
 
 import com.itheima.photomanager.util.ImageUtils;
@@ -975,7 +976,7 @@ public class MainController {
 
     /**
      * 制作GIF
-     * 用途：将选中的图片制作成GIF动画
+     * 用途：将选中的图片传入到制作成GIF动画的页面上
      */
     private void makeGif() {
         if (selectedImages.isEmpty()) {
@@ -988,16 +989,20 @@ public class MainController {
                 .map(file -> new Image(file.toURI().toString()))
                 .collect(Collectors.toList());
 
-        // 显示GIF制作对话框
-        boolean success = GifMaker.showGifMakerDialog(
-                (Stage) makeGifButton.getScene().getWindow(),
-                images
-        );
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/GIFMaker_view.fxml"));
+            Parent root = loader.load();
 
-        if (success) {
-            infoLabel.setText("GIF制作成功");
-        } else {
-            infoLabel.setText("GIF制作失败");
+            GIFMakerController controller =loader.getController();
+            controller.initialize(images);
+
+            Stage stage = new Stage();
+            stage.setTitle("GIF制作器");
+            stage.setScene(new Scene(root,1000,700));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            infoLabel.setText("启动GIF制作器失败: " + e.getMessage());
         }
     }
 
@@ -1066,7 +1071,7 @@ public class MainController {
         Image image=new Image(selectedImages.get(0).toURI().toString());
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_to_ascii_art.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_to_ascii_art_view.fxml"));
 
             Parent root = loader.load();
 
@@ -1098,7 +1103,7 @@ public class MainController {
         }
         Image image=new Image(selectedImages.get(0).toURI().toString());
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_adjust.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/itheima/photomanager/view/view/image_adjust_view.fxml"));
 
             Parent root = loader.load();
 
