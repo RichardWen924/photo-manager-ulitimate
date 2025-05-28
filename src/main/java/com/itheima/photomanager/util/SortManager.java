@@ -1,73 +1,42 @@
 package com.itheima.photomanager.util;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 排序管理器类
  */
 public class SortManager {
-    private SortType currentSortType = SortType.SIZE_ASC;
+    private SortType currentSortType = SortType.NAME_ASC;
 
-    public void setSortType(SortType sortType) {
-        this.currentSortType = sortType;
+    public void setSortType(SortType type) {
+        this.currentSortType = type;
     }
 
     public List<File> sortFiles(List<File> files) {
-        List<File> sortedFiles = new ArrayList<>(files);
-        Comparator<File> comparator = getComparator();
-        sortedFiles.sort(comparator);
-        return sortedFiles;
+        return files.stream()
+            .sorted(getComparator())
+            .collect(Collectors.toList());
     }
 
     private Comparator<File> getComparator() {
         switch (currentSortType) {
-            case SIZE_ASC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return Long.compare(f1.length(), f2.length());
-                };
-            case SIZE_DESC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return Long.compare(f2.length(), f1.length());
-                };
             case NAME_ASC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return f1.getName().compareToIgnoreCase(f2.getName());
-                };
+                return Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER);
             case NAME_DESC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return f2.getName().compareToIgnoreCase(f1.getName());
-                };
+                return Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER).reversed();
+            case SIZE_ASC:
+                return Comparator.comparingLong(File::length);
+            case SIZE_DESC:
+                return Comparator.comparingLong(File::length).reversed();
             case TIME_ASC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return Long.compare(f1.lastModified(), f2.lastModified());
-                };
+                return Comparator.comparingLong(File::lastModified);
             case TIME_DESC:
-                return (f1, f2) -> {
-                    if (f1.isDirectory() && f2.isDirectory()) return 0;
-                    if (f1.isDirectory()) return -1;
-                    if (f2.isDirectory()) return 1;
-                    return Long.compare(f2.lastModified(), f1.lastModified());
-                };
+                return Comparator.comparingLong(File::lastModified).reversed();
             default:
-                return (f1, f2) -> 0;
+                return Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER);
         }
     }
 } 

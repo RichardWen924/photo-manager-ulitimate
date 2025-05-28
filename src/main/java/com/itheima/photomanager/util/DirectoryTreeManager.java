@@ -6,6 +6,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.layout.Priority;
@@ -34,6 +35,7 @@ public class DirectoryTreeManager {
     private static final String[] IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"};
     private ConcurrentHashMap<String, List<File>> directoryCache = new ConcurrentHashMap<>();
     private SortManager sortManager;
+    private ChangeListener<TreeItem<File>> directorySelectionListener;
 
     public DirectoryTreeManager(TreeView<File> directoryTree) {
         this.directoryTree = directoryTree;
@@ -51,7 +53,7 @@ public class DirectoryTreeManager {
         directoryTree.setCellFactory(tv -> new DirectoryTreeCell());
         
         // 设置目录树样式
-        directoryTree.setStyle("-fx-background-color: #bbdefb; -fx-background-insets: 0;");
+        directoryTree.setStyle("-fx-background-color: #ffffff; -fx-background-insets: 0;");
         
         // 创建进度指示器和进度条
         progressIndicator = new ProgressIndicator();
@@ -219,22 +221,26 @@ public class DirectoryTreeManager {
             @Override
             protected Void call() {
                 try {
-                    // 获取所有根目录
-                    File[] roots = File.listRoots();
-                    List<TreeItem<File>> rootItems = new ArrayList<>();
+                    // 创建根节点
+                    TreeItem<File> rootItem = new TreeItem<>(new File(""));
+                    rootItem.setExpanded(true);
 
+                    // 添加Windows系统特殊文件夹
+                    addWindowsSpecialFolders(rootItem);
+
+                    // 添加驱动器
+                    File[] roots = File.listRoots();
                     for (File root : roots) {
-                        TreeItem<File> rootItem = new TreeItem<>(root);
-                        // 为每个根目录添加一个空的子项，使其显示展开箭头
-                        rootItem.getChildren().add(new TreeItem<>(null));
-                        rootItems.add(rootItem);
+                        TreeItem<File> driveItem = new TreeItem<>(root);
+                        driveItem.setExpanded(false);
+                        rootItem.getChildren().add(driveItem);
+                        loadDirectory(driveItem);
                     }
 
                     // 在JavaFX线程中更新UI
                     Platform.runLater(() -> {
-                        TreeItem<File> root = new TreeItem<>(new File(""));
-                        root.getChildren().addAll(rootItems);
-                        directoryTree.setRoot(root);
+                        directoryTree.setRoot(rootItem);
+                        directoryTree.setShowRoot(false);
                         progressBar.setVisible(false);
                         progressLabel.setText("");
                     });
@@ -249,6 +255,69 @@ public class DirectoryTreeManager {
 
         // 启动任务
         new Thread(loadTask).start();
+    }
+
+    private void addWindowsSpecialFolders(TreeItem<File> rootItem) {
+        // 添加桌面
+        File desktop = new File(System.getProperty("user.home"), "Desktop");
+        if (desktop.exists()) {
+            TreeItem<File> desktopItem = new TreeItem<>(desktop);
+            desktopItem.setExpanded(false);
+            rootItem.getChildren().add(desktopItem);
+            loadDirectory(desktopItem);
+        }
+
+        // 添加文档
+        File documents = new File(System.getProperty("user.home"), "Documents");
+        if (documents.exists()) {
+            TreeItem<File> documentsItem = new TreeItem<>(documents);
+            documentsItem.setExpanded(false);
+            rootItem.getChildren().add(documentsItem);
+            loadDirectory(documentsItem);
+        }
+
+        // 添加图片
+        File pictures = new File(System.getProperty("user.home"), "Pictures");
+        if (pictures.exists()) {
+            TreeItem<File> picturesItem = new TreeItem<>(pictures);
+            picturesItem.setExpanded(false);
+            rootItem.getChildren().add(picturesItem);
+            loadDirectory(picturesItem);
+        }
+
+        // 添加音乐
+        File music = new File(System.getProperty("user.home"), "Music");
+        if (music.exists()) {
+            TreeItem<File> musicItem = new TreeItem<>(music);
+            musicItem.setExpanded(false);
+            rootItem.getChildren().add(musicItem);
+            loadDirectory(musicItem);
+        }
+
+        // 添加下载
+        File downloads = new File(System.getProperty("user.home"), "Downloads");
+        if (downloads.exists()) {
+            TreeItem<File> downloadsItem = new TreeItem<>(downloads);
+            downloadsItem.setExpanded(false);
+            rootItem.getChildren().add(downloadsItem);
+            loadDirectory(downloadsItem);
+        }
+    }
+
+    private void loadDirectory(TreeItem<File> parentItem) {
+        File dir = parentItem.getValue();
+        if (dir != null && dir.isDirectory()) {
+            File[] files = dir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (file.isDirectory() && !file.isHidden()) {
+                        TreeItem<File> item = new TreeItem<>(file);
+                        item.setExpanded(false);
+                        parentItem.getChildren().add(item);
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -335,6 +404,7 @@ public class DirectoryTreeManager {
      * 设置目录选择监听器
      */
     public void setOnDirectorySelected(ChangeListener<TreeItem<File>> listener) {
+        this.directorySelectionListener = listener;
         directoryTree.getSelectionModel().selectedItemProperty().addListener(listener);
     }
 
@@ -343,5 +413,14 @@ public class DirectoryTreeManager {
      */
     public SortManager getSortManager() {
         return sortManager;
+    }
+
+    public void expandDirectory(TreeItem<File> item) {
+        if (item != null && !item.isExpanded()) {
+            item.setExpanded(true);
+            for (TreeItem<File> child : item.getChildren()) {
+                loadDirectory(child);
+            }
+        }
     }
 } 

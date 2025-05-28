@@ -312,8 +312,8 @@ public class MainController {
         // 应用筛选
         currentImages = filterManager.filterFiles(currentImages);
         
-        // 按文件大小排序
-        currentImages.sort((f1, f2) -> Long.compare(f2.length(), f1.length()));
+        // 按当前排序方式排序
+        currentImages = directoryTreeManager.getSortManager().sortFiles(currentImages);
         
         currentDirLabel.setText(dir.getAbsolutePath());
         imageCountLabel.setText(String.valueOf(currentImages.size()));
@@ -1108,7 +1108,7 @@ public class MainController {
             controller.initialize(image);
             Stage stage=new Stage();
             stage.setTitle("ASCII字符画生成器");
-            Scene scene = new Scene(root, 1000, 700);
+            Scene scene = new Scene(root, 800, 600);
             stage.setScene(scene);
             stage.show();
 
@@ -1141,7 +1141,7 @@ public class MainController {
 
             Stage stage=new Stage();
             stage.setTitle("图像处理");
-            Scene scene = new Scene(root, 1000, 700);
+            Scene scene = new Scene(root, 800, 600);
             stage.setScene(scene);
             stage.show();
 
