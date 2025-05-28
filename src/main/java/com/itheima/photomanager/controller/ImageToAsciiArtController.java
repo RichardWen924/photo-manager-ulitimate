@@ -63,6 +63,8 @@ public class ImageToAsciiArtController {
         currentImage=image;
         imageView.setImage(currentImage);
         imageInfoLabel.setText("图片尺寸: " + (int) currentImage.getWidth() + "x" + (int) currentImage.getHeight());
+        widthField.setText(String.valueOf((int) currentImage.getWidth()));
+        heightField.setText(String.valueOf((int) currentImage.getHeight()));
         convertImageToAscii();
         statusLabel.setText("图片加载成功!");
     }

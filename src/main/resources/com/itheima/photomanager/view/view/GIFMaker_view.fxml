@@ -21,7 +21,7 @@
     </top>
 
     <center>
-        <SplitPane dividerPositions="0.3">
+        <SplitPane dividerPositions="0.5">
             <VBox>
                 <Label text="图片列表" style="-fx-font-weight: bold; -fx-padding: 5;"/>
                 <ListView fx:id="imageListView" VBox.vgrow="ALWAYS"/>
