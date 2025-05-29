@@ -77,15 +77,25 @@ public class ImageAdjustController{
         // 初始化旋转逻辑
         rotateField.setText("0");
         rotateSlider.valueProperty().addListener((obs, oldV, newV) -> {
-            imageView.setRotate(newV.doubleValue());
-            rotateField.setText(String.format("%.0f", newV.doubleValue()));
+            try{
+                double v = Double.parseDouble(rotateField.getText());
+                imageView.setRotate(v);
+                rotateField.setText(String.format("%.0f", newV.doubleValue()));
+            }
+            catch (Exception ignored){
+                showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的旋转角度值");
+            }
         });
         rotateField.textProperty().addListener((obs, oldV, newV) -> {
             try {
+                if(newV.equals("-"))
+                    return;
                 double v = Double.parseDouble(newV);
                 imageView.setRotate(v);
                 rotateSlider.setValue(v);
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+                showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的旋转角度值");
+            }
         });
 
         // 初始化倾斜逻辑
