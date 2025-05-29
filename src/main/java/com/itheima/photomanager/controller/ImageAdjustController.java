@@ -36,7 +36,6 @@ public class ImageAdjustController{
     @FXML private Slider brightnessSlider, contrastSlider, saturationSlider, hueSlider; // 用于调整图片亮度、对比度、饱和度和色相的滑动条
     @FXML private TextField widthField, heightField, rotateField; // 用于输入图片宽度、高度和旋转角度的文本框
     @FXML private Label realWidthLabel, realHeightLabel; // 用于显示图片当前实时宽度和高度的标签
-    @FXML private CheckBox preserveRatioCheckBox; // 用于在调整图片尺寸时切换是否保持纵横比的复选框
     @FXML private Slider rotateSlider, horizontalSlider, verticalSlider; // 用于调整图片旋转角度、水平倾斜和垂直倾斜的滑动条
 
     private Stage primaryStage; // JavaFX 应用的主舞台，用于显示文件选择对话框
@@ -55,7 +54,7 @@ public class ImageAdjustController{
         originalImage = image;
         imageView.setImage(originalImage);
         imageView.setEffect(colorAdjust);
-        imageView.setPreserveRatio(true);
+        imageView.setPreserveRatio(false);
         imageView.setSmooth(true);
         originalWidth = originalImage.getWidth();
         originalHeight = originalImage.getHeight();
@@ -101,28 +100,33 @@ public class ImageAdjustController{
      * 更改图片宽度和高度
      */
     private void updateSizeListeners() {
-        preserveRatioCheckBox.selectedProperty().addListener((obs, oldV, newV) -> imageView.setPreserveRatio(newV));
         widthField.textProperty().addListener((obs, oldV, newV) -> {
             try {
                 double w = Double.parseDouble(newV);
-                imageView.setFitWidth(w);
-                if (preserveRatioCheckBox.isSelected()) {
-                    double h = w * originalHeight / originalWidth;
-                    heightField.setText(String.format("%.0f", h));
+                if(w==0){
+                    showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的宽度值");
+                    realWidthLabel.setText("当前宽度:0" );
+                    return;
                 }
+                imageView.setFitWidth(w);
                 realWidthLabel.setText("当前宽度:" + String.format("%.0f", w));
-            } catch (Exception ignored) {}
+            } catch (NumberFormatException ignored) {
+                showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的宽度值");
+            }
         });
         heightField.textProperty().addListener((obs, oldV, newV) -> {
             try {
                 double h = Double.parseDouble(newV);
-                imageView.setFitHeight(h);
-                if (preserveRatioCheckBox.isSelected()) {
-                    double w = h * originalWidth / originalHeight;
-                    widthField.setText(String.format("%.0f", w));
+                if(h==0){
+                    showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的高度值");
+                    realHeightLabel.setText("当前高度:0");
+                    return;
                 }
+                imageView.setFitHeight(h);
                 realHeightLabel.setText("当前高度:" + String.format("%.0f", h));
-            } catch (Exception ignored) {}
+            } catch (NumberFormatException ignored) {
+                showAlert(Alert.AlertType.ERROR, "错误", "请输入有效的高度值");
+            }
         });
     }
 

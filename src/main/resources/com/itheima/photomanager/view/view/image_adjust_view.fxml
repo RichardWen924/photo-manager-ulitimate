@@ -37,10 +37,6 @@
                     <Label fx:id="realWidthLabel" text="当前宽度:" />
                     <Label fx:id="realHeightLabel" text="当前高度:" />
                 </HBox>
-                <HBox spacing="5">
-                    <Label text="保持比例" />
-                    <CheckBox fx:id="preserveRatioCheckBox" selected="true"/>
-                </HBox>
             </VBox>
 
             <!-- 旋转 -->
