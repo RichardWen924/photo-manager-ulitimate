@@ -50,13 +50,13 @@ public class ImageToAsciiArtController {
         openButton.setOnAction(e -> openImage());
         saveButton.setOnAction(e -> saveAsciiArt());
         changeButton.setOnAction(e -> changeImage());
-        // 初始化字符集选择框
-        charsetComboBox.getItems().addAll(
-                "默认字符集 (暗色背景)",
-                "简单字符集",
-                "反转字符集 (亮色背景)",
-                "详细字符集"
-        );
+            // 初始化字符集选择框
+            charsetComboBox.getItems().addAll(
+                    "默认字符集 (暗色背景)",
+                    "简单字符集",
+                    "反转字符集 (亮色背景)",
+                    "详细字符集"
+            );
         charsetComboBox.getSelectionModel().selectFirst();
         charsetComboBox.setOnAction(e -> convertImageToAscii());
 
